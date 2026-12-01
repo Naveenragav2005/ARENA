@@ -320,6 +320,9 @@ var SITE='https://learn.arena.education/';
 var REPO='https://github.com/ARENA-education/ARENA_materials';
 var SLACK='https://info-arena.github.io/ARENA_img/slack.html';
 var NOTION='https://app.notion.com/p/ARENA-41274bc135b6801d947fffa9d7a5261c';
+var HOME='https://claude.ai/artifact/U2DTUxmt684SRNZzeb8yQ3';
+/* outside claude.ai (for example GitHub Pages) there is no account storage, only this browser */
+var STANDALONE=typeof window.claude==='undefined';
 function notionUrl(u){u=(u||'').trim();return /^https:\/\/([\w-]+\.)*notion\.(so|com|site)\//.test(u)?u:'';}
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var CH=[
@@ -488,7 +491,7 @@ function setStatus(){
   if(Object.keys(dirty).length||saving)t=col?'Saving...':'Saved in this browser';
   else if(failed)t='Could not reach your account. Changes are kept in this browser.';
   else if(col)t='Saved to your Claude account';
-  else t='Saved in this browser';
+  else t=STANDALONE?'Saved in this browser only':'Saved in this browser';
   $('#status').textContent=t;
 }
 function setW(n,patch,soft){
@@ -806,6 +809,9 @@ function viewHome(){
   else{head='Week '+cw+' of 42';lede='Run a focus session, tick steps as you finish them, and write the five-line summary at the end of the week.';}
   var h='<header><div class="eyebrow">ARENA study plan &middot; '+fmtD(startDate(),1)+' to '+fmtD(endDate(),1)+'</div><h1>'+head+'</h1><p class="lede">'+lede+'</p></header>';
 
+  if(STANDALONE)h+='<section class="banner" style="border-left-color:var(--c1);background:color-mix(in srgb,var(--c1) 7%,#fff);border-color:color-mix(in srgb,var(--c1) 30%,#fff)"><b style="color:var(--ct,#2f55c8)" class="k1">This copy saves only in this browser</b>'
+    +'<p>Your Claude account, your other devices and the evening reminder all use the tracker on claude.ai. Log your study there. If you logged anything here, copy it below and import it on claude.ai.</p>'
+    +'<div class="actions"><a class="btn primary" href="'+HOME+'" target="_blank" rel="noopener">Open my tracker on claude.ai</a>'+(hasData()?'<button class="btn" type="button" data-act="export">Copy progress from this browser</button>':'')+'</div></section>';
   h+=behind()+todayCard(fw)+heatCard();
   h+='<section class="card"><div class="head"><h2>The 42 weeks</h2><span>'+tt.done+' done</span></div>'+weekMap()+'</section>';
 
@@ -846,9 +852,34 @@ function viewHome(){
   h+='<section class="card chart"><h2>Hours per week</h2>'+chart()+'<p class="note-s">Dashed line is the 11 h core week. Faded bars are under 10 h. Select a bar to open that week.</p></section>';
   h+='<section><h2>Milestones</h2><ul class="miles">'+MILES.map(function(m){return '<li><a href="#w'+m.w+'"'+(gw(m.w).d?' class="on"':'')+'>'+esc(m.t)+'</a></li>';}).join('')+'</ul></section>';
   if(su.d>=su.n)h+=setup;
+  h+='<section class="card"><h2>Move progress between browsers</h2><p class="note-s" style="margin:0 0 10px">'+(STANDALONE?'This copy keeps progress in this browser only. Copy it here, then paste it into the same box on your claude.ai tracker.':'Bring in progress logged somewhere else, such as the GitHub Pages copy. Copy it there, paste it here and import. Newer entries win, so nothing here is overwritten by older data.')+'</p>'
+    +'<div class="actions"><button class="btn" type="button" data-act="export">Copy my progress</button></div>'
+    +'<div class="urlrow"><label for="imp">Paste progress to import</label><textarea id="imp" rows="3" spellcheck="false" placeholder="ARENA-PROGRESS:..."></textarea><div class="actions"><button class="btn primary" type="button" data-act="import">Import</button><span class="hint" id="impmsg" role="status"></span></div></div></section>';
   h+='<section class="card"><h2><label for="pstart">Plan start date</label></h2><div class="actions"><input id="pstart" type="date" value="'+startStr()+'" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:400 14px var(--mono)"><button class="btn" type="button" data-act="startnow">Start week 1 today</button></div><p class="note-s">Week 1 begins on this date and every later week moves with it. Ticks and notes stay with their week numbers. Daily time stays on its date, so it may count toward a different week.</p></section>';
   h+='<section><h2>Links</h2><div class="actions"><a class="btn primary" href="'+NOTION+'" target="_blank" rel="noopener">My Notion: ARENA</a><a class="btn" href="'+SITE+'" target="_blank" rel="noopener">Course site</a><a class="btn" href="'+REPO+'" target="_blank" rel="noopener">ARENA_materials on GitHub</a><a class="btn" href="'+SLACK+'" target="_blank" rel="noopener">Slack invite</a></div><p class="note-s">Found a mistake in the material? Report it in #errata on the Slack.</p></section>';
   return h;
+}
+
+/* moving progress between browsers */
+function hasData(){return Object.keys(S.w).length>0||Object.keys(S.days).length>0;}
+function exportText(){return 'ARENA-PROGRESS:'+JSON.stringify({w:S.w,days:S.days});}
+function importText(txt){
+  var msg=function(t){var el=$('#impmsg');if(el)el.textContent=t;},o=null;
+  txt=(txt||'').trim();
+  try{o=JSON.parse(txt.replace(/^ARENA-PROGRESS:/,''));}catch(e){}
+  if(!o||typeof o!=='object'||(!o.w&&!o.days)){msg('That is not tracker progress. Use the Copy my progress button on the other copy, then paste the whole text.');return;}
+  var nw=0,nd=0;
+  Object.keys(o.w||{}).forEach(function(k){
+    var n=+k,r=o.w[k];if(!(n>=0&&n<=42)||!r||typeof r!=='object')return;
+    if((r.t||0)>(gw(n).t||0)){S.w[n]=r;dirty[n]=1;nw++;}
+  });
+  Object.keys(o.days||{}).forEach(function(k){
+    var r=o.days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!r||typeof r!=='object')return;
+    if((r.t||0)>((S.days[k]||{}).t||0)){S.days[k]={m:+r.m||0,z:+r.z||0,s:+r.s||0,t:+r.t||Date.now()};dirty.days=1;nd++;}
+  });
+  saveLocal();clearTimeout(timer);timer=setTimeout(flush,300);
+  render();
+  msg(nw||nd?'Imported '+nw+' week'+(nw===1?'':'s')+' and '+nd+' day'+(nd===1?'':'s')+'.':'Nothing new to import. Everything here is already up to date.');
 }
 
 /* behind-schedule warning */
@@ -1035,6 +1066,8 @@ view.addEventListener('click',function(e){
   else if(act==='copy'){copy(b,journalText());}
   else if(act==='startnow'){var t=new Date();setW(0,{st:t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate())});}
   else if(act==='copycmd'){copy(b,b.getAttribute('data-v'));}
+  else if(act==='export'){copy(b,exportText());}
+  else if(act==='import'){importText($('#imp').value);}
 });
 view.addEventListener('change',function(e){
   if(e.target.id==='nurl'){render();return;}
