@@ -242,7 +242,7 @@ textarea:focus,input:focus{background:var(--surface)}
 <script>
 (function(){
 'use strict';
-var START=new Date(2026,10,16), DAY=864e5, TARGET=11, KEY='arena-tracker-v2', TKEY='arena-timer-v1';
+var DEF_START='2026-12-01', DAY=864e5, TARGET=11, KEY='arena-tracker-v2', TKEY='arena-timer-v1';
 var SITE='https://learn.arena.education/';
 var REPO='https://github.com/ARENA-education/ARENA_materials';
 var SLACK='https://info-arena.github.io/ARENA_img/slack.html';
@@ -353,13 +353,19 @@ function pad2(n){return n<10?'0'+n:''+n;}
 function fmtH(x){return (Math.round(x*100)/100).toString();}
 
 /* dates */
-function weekStart(n){var d=new Date(START.getTime());d.setDate(d.getDate()+7*(n-1));return d;}
+/* the plan start is saved with the setup checklist (week 0) so it follows the account */
+function startStr(){var v=(S.w[0]||{}).st;return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:DEF_START;}
+function startDate(){var p=startStr().split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function fmtD(d,y){return d.getDate()+' '+MON[d.getMonth()]+(y?' '+d.getFullYear():'');}
+var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function weekStart(n){var d=startDate();d.setDate(d.getDate()+7*(n-1));return d;}
 function range(n){
   var a=weekStart(n),b=new Date(a.getTime());b.setDate(b.getDate()+6);
   if(a.getMonth()===b.getMonth())return a.getDate()+' to '+b.getDate()+' '+MON[b.getMonth()];
   return a.getDate()+' '+MON[a.getMonth()]+' to '+b.getDate()+' '+MON[b.getMonth()];
 }
-function daysFromStart(){var t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((t0-START)/DAY);}
+function endDate(){var d=weekStart(42);d.setDate(d.getDate()+6);return d;}
+function daysFromStart(){var t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((t0-startDate())/DAY);}
 function curWeek(){return Math.floor(daysFromStart()/7)+1;}
 function focusWeek(){return Math.min(42,Math.max(1,curWeek()));}
 function chapterOf(n){for(var i=0;i<CH.length;i++){if(n>=CH[i].from&&n<=CH[i].to)return CH[i];}return CH[0];}
@@ -573,10 +579,10 @@ function viewHome(){
   var tt=totals(),days=daysFromStart(),cw=curWeek(),before=days<0,after=cw>42,fw=focusWeek();
   var g=gw(fw),w=W[fw-1],c=chapterOf(fw),st=stepStat(fw),fh=+g.h||0,su=stepStat(0);
   var head,lede;
-  if(before){head='Starts Monday 16 Nov';lede='In '+(-days)+' day'+(-days===1?'':'s')+'. Use the time to get the environment installed. Week 1 is NumPy, einops and tensor shapes.';}
+  if(before){head='Starts '+DOW[startDate().getDay()]+' '+fmtD(startDate());lede='In '+(-days)+' day'+(-days===1?'':'s')+'. Use the time to get the environment installed. Week 1 is NumPy, einops and tensor shapes.';}
   else if(after){head='The plan has run its 42 weeks';lede=tt.done+' of 42 weeks ticked off. Use the buffer weeks to close any gaps.';}
   else{head='Week '+cw+' of 42';lede='Tick steps as you finish them, log your hours, and write the five-line summary on Sunday.';}
-  var h='<header><div class="eyebrow">ARENA study plan &middot; 16 Nov 2026 to 5 Sep 2027</div><h1>'+head+'</h1><p class="lede">'+lede+'</p></header>';
+  var h='<header><div class="eyebrow">ARENA study plan &middot; '+fmtD(startDate(),1)+' to '+fmtD(endDate(),1)+'</div><h1>'+head+'</h1><p class="lede">'+lede+'</p></header>';
 
   h+='<section class="card"><div class="head"><h2>The 42 weeks</h2><span>'+tt.done+' done</span></div>'+weekMap()+'</section>';
 
@@ -617,6 +623,7 @@ function viewHome(){
   h+='<section class="card chart"><h2>Hours per week</h2>'+chart()+'<p class="note-s">Dashed line is the 11 h core week. Faded bars are under 10 h. Select a bar to open that week.</p></section>';
   h+='<section><h2>Milestones</h2><ul class="miles">'+MILES.map(function(m){return '<li><a href="#w'+m.w+'"'+(gw(m.w).d?' class="on"':'')+'>'+esc(m.t)+'</a></li>';}).join('')+'</ul></section>';
   if(su.d>=su.n)h+=setup;
+  h+='<section class="card"><h2><label for="pstart">Plan start date</label></h2><div class="actions"><input id="pstart" type="date" value="'+startStr()+'" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:400 14px var(--mono)"><button class="btn" type="button" data-act="startnow">Start week 1 today</button></div><p class="note-s">Week 1 begins on this date and every later week moves with it. Your ticks, hours and notes stay with their week numbers.</p></section>';
   h+='<section><h2>Links</h2><div class="actions"><a class="btn primary" href="'+NOTION+'" target="_blank" rel="noopener">My Notion: ARENA</a><a class="btn" href="'+SITE+'" target="_blank" rel="noopener">Course site</a><a class="btn" href="'+REPO+'" target="_blank" rel="noopener">ARENA_materials on GitHub</a><a class="btn" href="'+SLACK+'" target="_blank" rel="noopener">Slack invite</a></div><p class="note-s">Found a mistake in the material? Report it in #errata on the Slack.</p></section>';
   return h;
 }
@@ -744,10 +751,12 @@ view.addEventListener('click',function(e){
     if(hrs>0)addHours(tw,hrs);else render();
   }
   else if(act==='copy'){copy(b,journalText());}
+  else if(act==='startnow'){var t=new Date();setW(0,{st:t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate())});}
   else if(act==='copycmd'){copy(b,b.getAttribute('data-v'));}
 });
 view.addEventListener('change',function(e){
   if(e.target.id==='nurl'){render();return;}
+  if(e.target.id==='pstart'){if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))setW(0,{st:e.target.value});return;}
   var k=e.target.getAttribute('data-step');
   if(k==null)return;
   var n=+e.target.getAttribute('data-w'),c=Object.assign({},gw(n).c);
