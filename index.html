@@ -219,6 +219,9 @@ textarea:focus,input:focus{background:var(--surface)}
 .streak .hot{background:color-mix(in srgb,var(--c3) 14%,#fff)}
 .streak .hot .v{color:color-mix(in srgb,var(--c3) 70%,#141a2e)}
 .keep{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted)}
+.sync-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.sync-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--muted)}
+.sync-grid input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:400 14px var(--mono);color:var(--ink);min-width:0}
 
 /* calendar of study days */
 .heatwrap{overflow-x:auto;padding:2px 2px 4px}
@@ -487,12 +490,14 @@ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
 /* saving: one small document per week in the viewer's private space */
 var col=null,dirty={},saving=false,timer=null,failed=false;
 function setStatus(){
-  var t;
-  if(Object.keys(dirty).length||saving)t=col?'Saving...':'Saved in this browser';
-  else if(failed)t='Could not reach your account. Changes are kept in this browser.';
+  var t,el=$('#status');
+  if(Object.keys(dirty).length||saving)t=(col||gh)?'Saving...':'Saved in this browser';
+  else if(failed)t=gh?'Could not reach GitHub. Changes are kept in this browser and will sync when it answers.':'Could not reach your account. Changes are kept in this browser.';
   else if(col)t='Saved to your Claude account';
-  else t=STANDALONE?'Saved in this browser only':'Saved in this browser';
-  $('#status').textContent=t;
+  else if(gh)t='Synced to GitHub ('+gh.repo+')';
+  else t='Saved in this browser';
+  el.textContent=t;
+  if(STANDALONE&&!gh&&!col){var a=document.createElement('a');a.href='#home';a.textContent=' Sync it to every device';a.setAttribute('data-goto','sync');a.style.color='#2f55c8';el.appendChild(a);}
 }
 function setW(n,patch,soft){
   var cur=Object.assign({},S.w[n],patch);cur.t=Date.now();S.w[n]=cur;
@@ -501,6 +506,14 @@ function setW(n,patch,soft){
   if(soft){renderSide();setStatus();}else render();
 }
 async function flush(){
+  if(!col&&gh){
+    if(saving)return;
+    saving=true;dirty={};setStatus();
+    try{await ghSave();failed=false;}catch(e){failed=true;}
+    saving=false;
+    if(Object.keys(dirty).length){clearTimeout(timer);timer=setTimeout(flush,4000);}
+    setStatus();return;
+  }
   if(!col){dirty={};setStatus();return;}
   if(saving)return;
   saving=true;
@@ -809,9 +822,6 @@ function viewHome(){
   else{head='Week '+cw+' of 42';lede='Run a focus session, tick steps as you finish them, and write the five-line summary at the end of the week.';}
   var h='<header><div class="eyebrow">ARENA study plan &middot; '+fmtD(startDate(),1)+' to '+fmtD(endDate(),1)+'</div><h1>'+head+'</h1><p class="lede">'+lede+'</p></header>';
 
-  if(STANDALONE)h+='<section class="banner" style="border-left-color:var(--c1);background:color-mix(in srgb,var(--c1) 7%,#fff);border-color:color-mix(in srgb,var(--c1) 30%,#fff)"><b style="color:var(--ct,#2f55c8)" class="k1">This copy saves only in this browser</b>'
-    +'<p>Your Claude account, your other devices and the evening reminder all use the tracker on claude.ai. Log your study there. If you logged anything here, copy it below and import it on claude.ai.</p>'
-    +'<div class="actions"><a class="btn primary" href="'+HOME+'" target="_blank" rel="noopener">Open my tracker on claude.ai</a>'+(hasData()?'<button class="btn" type="button" data-act="export">Copy progress from this browser</button>':'')+'</div></section>';
   h+=behind()+todayCard(fw)+heatCard();
   h+='<section class="card"><div class="head"><h2>The 42 weeks</h2><span>'+tt.done+' done</span></div>'+weekMap()+'</section>';
 
@@ -852,7 +862,8 @@ function viewHome(){
   h+='<section class="card chart"><h2>Hours per week</h2>'+chart()+'<p class="note-s">Dashed line is the 11 h core week. Faded bars are under 10 h. Select a bar to open that week.</p></section>';
   h+='<section><h2>Milestones</h2><ul class="miles">'+MILES.map(function(m){return '<li><a href="#w'+m.w+'"'+(gw(m.w).d?' class="on"':'')+'>'+esc(m.t)+'</a></li>';}).join('')+'</ul></section>';
   if(su.d>=su.n)h+=setup;
-  h+='<section class="card"><h2>Move progress between browsers</h2><p class="note-s" style="margin:0 0 10px">'+(STANDALONE?'This copy keeps progress in this browser only. Copy it here, then paste it into the same box on your claude.ai tracker.':'Bring in progress logged somewhere else, such as the GitHub Pages copy. Copy it there, paste it here and import. Newer entries win, so nothing here is overwritten by older data.')+'</p>'
+  h+=syncCard();
+  if(!STANDALONE)h+='<section class="card"><h2>Move progress between browsers</h2><p class="note-s" style="margin:0 0 10px">'+(STANDALONE?'This copy keeps progress in this browser only. Copy it here, then paste it into the same box on your claude.ai tracker.':'Bring in progress logged somewhere else, such as the GitHub Pages copy. Copy it there, paste it here and import. Newer entries win, so nothing here is overwritten by older data.')+'</p>'
     +'<div class="actions"><button class="btn" type="button" data-act="export">Copy my progress</button></div>'
     +'<div class="urlrow"><label for="imp">Paste progress to import</label><textarea id="imp" rows="3" spellcheck="false" placeholder="ARENA-PROGRESS:..."></textarea><div class="actions"><button class="btn primary" type="button" data-act="import">Import</button><span class="hint" id="impmsg" role="status"></span></div></div></section>';
   h+='<section class="card"><h2><label for="pstart">Plan start date</label></h2><div class="actions"><input id="pstart" type="date" value="'+startStr()+'" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:400 14px var(--mono)"><button class="btn" type="button" data-act="startnow">Start week 1 today</button></div><p class="note-s">Week 1 begins on this date and every later week moves with it. Ticks and notes stay with their week numbers. Daily time stays on its date, so it may count toward a different week.</p></section>';
@@ -863,23 +874,108 @@ function viewHome(){
 /* moving progress between browsers */
 function hasData(){return Object.keys(S.w).length>0||Object.keys(S.days).length>0;}
 function exportText(){return 'ARENA-PROGRESS:'+JSON.stringify({w:S.w,days:S.days});}
+function mergeIn(o){
+  var nw=0,nd=0;
+  Object.keys(o.w||{}).forEach(function(k){
+    var n=+k,r=o.w[k];if(!(n>=0&&n<=42)||!r||typeof r!=='object')return;
+    if((r.t||0)>(gw(n).t||0)){S.w[n]=r;nw++;}
+  });
+  Object.keys(o.days||{}).forEach(function(k){
+    var r=o.days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!r||typeof r!=='object')return;
+    if((r.t||0)>((S.days[k]||{}).t||0)){S.days[k]={m:+r.m||0,z:+r.z||0,s:+r.s||0,t:+r.t||Date.now()};nd++;}
+  });
+  return {w:nw,d:nd};
+}
+function newerThan(o){
+  var w=o.w||{},d=o.days||{};
+  return Object.keys(S.w).some(function(n){return (gw(n).t||0)>((w[n]||{}).t||0);})||Object.keys(S.days).some(function(k){return (S.days[k].t||0)>((d[k]||{}).t||0);});
+}
 function importText(txt){
   var msg=function(t){var el=$('#impmsg');if(el)el.textContent=t;},o=null;
   txt=(txt||'').trim();
   try{o=JSON.parse(txt.replace(/^ARENA-PROGRESS:/,''));}catch(e){}
   if(!o||typeof o!=='object'||(!o.w&&!o.days)){msg('That is not tracker progress. Use the Copy my progress button on the other copy, then paste the whole text.');return;}
-  var nw=0,nd=0;
-  Object.keys(o.w||{}).forEach(function(k){
-    var n=+k,r=o.w[k];if(!(n>=0&&n<=42)||!r||typeof r!=='object')return;
-    if((r.t||0)>(gw(n).t||0)){S.w[n]=r;dirty[n]=1;nw++;}
-  });
-  Object.keys(o.days||{}).forEach(function(k){
-    var r=o.days[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!r||typeof r!=='object')return;
-    if((r.t||0)>((S.days[k]||{}).t||0)){S.days[k]={m:+r.m||0,z:+r.z||0,s:+r.s||0,t:+r.t||Date.now()};dirty.days=1;nd++;}
-  });
+  var r=mergeIn(o);
+  if(r.w)Object.keys(o.w).forEach(function(n){dirty[n]=1;});
+  if(r.d)dirty.days=1;
   saveLocal();clearTimeout(timer);timer=setTimeout(flush,300);
   render();
-  msg(nw||nd?'Imported '+nw+' week'+(nw===1?'':'s')+' and '+nd+' day'+(nd===1?'':'s')+'.':'Nothing new to import. Everything here is already up to date.');
+  msg(r.w||r.d?'Imported '+r.w+' week'+(r.w===1?'':'s')+' and '+r.d+' day'+(r.d===1?'':'s')+'.':'Nothing new to import. Everything here is already up to date.');
+}
+
+/* GitHub sync for copies opened outside claude.ai: one JSON file in a repository you choose */
+var gh=null,GHKEY='arena-gh-v2';
+function b64e(t){return btoa(unescape(encodeURIComponent(t)));}
+function b64d(t){return decodeURIComponent(escape(atob(t.replace(/\s/g,''))));}
+function ghUrl(){return 'https://api.github.com/repos/'+gh.repo+'/contents/'+gh.path.split('/').map(encodeURIComponent).join('/');}
+function ghHeaders(){return {'Authorization':'Bearer '+gh.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+async function ghLoad(){
+  var r=await fetch(ghUrl()+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
+  if(r.status===404){gh.sha=null;return null;}
+  if(r.status===401||r.status===403)throw new Error('GitHub refused the token. Check that it can read and write Contents on '+gh.repo+'.');
+  if(!r.ok)throw new Error('GitHub answered '+r.status+'. Try again in a minute.');
+  var j=await r.json();gh.sha=j.sha;
+  try{return JSON.parse(b64d(j.content));}catch(e){throw new Error(gh.path+' in '+gh.repo+' is not tracker progress. Choose another file name.');}
+}
+async function ghSave(retry){
+  var body={message:'Update ARENA progress',content:b64e(JSON.stringify({w:S.w,days:S.days},null,1))};
+  if(gh.sha)body.sha=gh.sha;
+  var r=await fetch(ghUrl(),{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghHeaders()),body:JSON.stringify(body)});
+  if((r.status===409||r.status===422)&&!retry){
+    var o=await ghLoad();if(o&&mergeIn(o).w+0>=0){saveLocal();render();}
+    return ghSave(true);
+  }
+  if(!r.ok)throw new Error('GitHub answered '+r.status+'.');
+  var j=await r.json();gh.sha=j.content.sha;
+}
+async function ghPull(){
+  if(!gh||saving)return;
+  try{
+    var o=await ghLoad();
+    if(o){var r=mergeIn(o);if(r.w||r.d){saveLocal();render();}}
+    if(!o||newerThan(o)){dirty.gh=1;clearTimeout(timer);timer=setTimeout(flush,500);}
+    failed=false;
+  }catch(e){failed=true;}
+  setStatus();
+}
+function ghMsg(t){var el=$('#g-msg');if(el)el.textContent=t;}
+async function ghConnect(repo,path,token){
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ghMsg('Enter the repository as owner/name, for example naveenragav2005/arena-progress.');return;}
+  if(!token){ghMsg('Paste a fine-grained token first.');return;}
+  gh={repo:repo,path:path||'progress.json',token:token,sha:null};
+  ghMsg('Connecting...');
+  try{
+    var o=await ghLoad();
+    try{localStorage.setItem(GHKEY,JSON.stringify({repo:gh.repo,path:gh.path,token:token}));}catch(e){}
+    var r=o?mergeIn(o):{w:0,d:0};saveLocal();
+    if(!o||newerThan(o)){dirty.gh=1;clearTimeout(timer);timer=setTimeout(flush,300);}
+    render();
+    ghMsg(o?'Connected. Loaded '+r.w+' week'+(r.w===1?'':'s')+' and '+r.d+' day'+(r.d===1?'':'s')+' from '+gh.repo+'.':'Connected. Creating '+gh.path+' in '+gh.repo+' now.');
+  }catch(e){gh=null;ghMsg(e.message||'Could not connect.');setStatus();}
+}
+function ghInitPre(){if(!STANDALONE)return;var c=null;try{c=JSON.parse(localStorage.getItem(GHKEY)||'null');}catch(e){}if(c&&c.repo&&c.token)gh={repo:c.repo,path:c.path||'progress.json',token:c.token,sha:null};}
+function ghInit(){
+  if(!STANDALONE)return;
+  var c=null;try{c=JSON.parse(localStorage.getItem(GHKEY)||'null');}catch(e){}
+  if(gh)ghPull();
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')ghPull();});
+}
+function syncCard(){
+  if(!STANDALONE)return '';
+  var c=gh||{};
+  return '<section class="card" id="sync"><h2>Sync across devices</h2>'
+    +(gh?'<p style="margin:0 0 10px">Synced with <b>'+esc(gh.repo)+'</b>, file <span class="mono">'+esc(gh.path)+'</span>. Every device that connects to the same file opens with your latest progress.</p>'
+        +'<div class="actions"><button class="btn" type="button" data-act="ghsync">Sync now</button><button class="btn" type="button" data-act="ghforget">Disconnect this device</button></div>'
+       :'<p style="margin:0 0 6px">Progress on this page is kept in this browser. To open it with the same progress on your phone or another computer, save it to a file in a GitHub repository.</p>'
+        +'<ol class="hl" style="margin:0 0 6px;font-size:14.5px"><li>Create a <b>private</b> repository, for example <span class="mono">arena-progress</span>, so your notes stay private.</li>'
+        +'<li>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#2f55c8">fine-grained token</a> with access to that one repository and Contents set to read and write.</li>'
+        +'<li>Fill in the boxes below on each device you use.</li></ol>'
+        +'<div class="sync-grid"><label for="g-repo">Repository<input id="g-repo" placeholder="naveenragav2005/arena-progress" autocomplete="off" spellcheck="false" value="'+esc(c.repo||'')+'"></label>'
+        +'<label for="g-path">File<input id="g-path" value="'+esc(c.path||'progress.json')+'" autocomplete="off" spellcheck="false"></label>'
+        +'<label for="g-token">Token<input id="g-token" type="password" autocomplete="off" placeholder="github_pat_..."></label></div>'
+        +'<div class="actions"><button class="btn primary" type="button" data-act="ghconnect">Connect and load</button></div>')
+    +'<p class="hint" id="g-msg" role="status"></p>'
+    +'<p class="note-s">The token stays in this browser only. Changes save to GitHub a few seconds after you stop, and the page pulls the latest version each time you come back to it.</p></section>';
 }
 
 /* behind-schedule warning */
@@ -1067,6 +1163,9 @@ view.addEventListener('click',function(e){
   else if(act==='startnow'){var t=new Date();setW(0,{st:t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate())});}
   else if(act==='copycmd'){copy(b,b.getAttribute('data-v'));}
   else if(act==='export'){copy(b,exportText());}
+  else if(act==='ghconnect'){ghConnect($('#g-repo').value.trim(),$('#g-path').value.trim(),$('#g-token').value.trim());}
+  else if(act==='ghsync'){ghPull().then(function(){ghMsg('Up to date with '+gh.repo+'.');});}
+  else if(act==='ghforget'){try{localStorage.removeItem(GHKEY);}catch(e){}gh=null;render();ghMsg('This device is disconnected. Your progress stays in the repository and in this browser.');}
   else if(act==='import'){importText($('#imp').value);}
 });
 view.addEventListener('change',function(e){
@@ -1113,7 +1212,10 @@ document.addEventListener('keydown',function(e){
 $('#menu').addEventListener('click',function(){
   var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o?'true':'false');
 });
-$('#side').addEventListener('click',function(e){if(e.target.closest('a'))closeNav();});
+$('#side').addEventListener('click',function(e){
+  if(e.target.closest('[data-goto]')){e.preventDefault();closeNav();if(route().v!=='home')location.hash='home';setTimeout(function(){var el=$('#sync');if(el)el.scrollIntoView({block:'start'});},50);return;}
+  if(e.target.closest('a'))closeNav();
+});
 document.addEventListener('click',function(e){
   if(document.body.classList.contains('nav-open')&&!e.target.closest('#side')&&!e.target.closest('#menu'))closeNav();
 });
@@ -1121,9 +1223,11 @@ window.addEventListener('hashchange',function(){render();window.scrollTo(0,0);})
 
 /* start */
 loadLocal();
+ghInitPre();
 render();
 fTick();
 renderFocus();
 connect();
+ghInit();
 })();
 </script>
