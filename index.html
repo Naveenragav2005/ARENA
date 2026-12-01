@@ -198,6 +198,71 @@ textarea:focus,input:focus{background:var(--surface)}
 
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 
+/* behind-schedule banner */
+.banner{background:color-mix(in srgb,var(--warn) 9%,#fff);border:1px solid color-mix(in srgb,var(--warn) 35%,#fff);border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.banner b{font:700 17px/1.2 var(--display);color:var(--warn)}
+.banner p{margin:0;max-width:70ch}
+
+/* today and streak */
+.todaycard{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 28px;align-items:center}
+.todaycard .big{font:700 clamp(30px,4.4vw,42px)/1.05 var(--display);letter-spacing:-.01em;margin:4px 0 10px}
+.todaycard .big span{color:var(--muted);font-weight:600}
+.todaycard .meter{margin-bottom:14px}
+.streak{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.streak div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--raise)}
+.streak .v{font:700 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.streak .k{font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.streak .hot{background:color-mix(in srgb,var(--c3) 14%,#fff)}
+.streak .hot .v{color:color-mix(in srgb,var(--c3) 70%,#141a2e)}
+.keep{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted)}
+
+/* calendar of study days */
+.heatwrap{overflow-x:auto;padding:2px 2px 4px}
+.heat{display:grid;grid-template-columns:30px repeat(42,minmax(11px,1fr));gap:3px;min-width:540px}
+.dcell{aspect-ratio:1;border-radius:3px;border:0;padding:0;cursor:pointer;background:var(--raise);min-width:0}
+.dcell.miss{background:color-mix(in srgb,var(--warn) 24%,#fff)}
+.dcell.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.dcell.today{box-shadow:0 0 0 2px var(--ink)}
+.dcell.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c1)}
+.dcell:not(.fut):hover{transform:scale(1.25)}
+.hlab{font:400 10px/1 var(--mono);color:var(--muted);align-self:center;white-space:nowrap}
+.wlab{font:500 10px/1 var(--mono);color:var(--ct);white-space:nowrap;padding-top:4px}
+.hlegend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px;font-size:12px;color:var(--muted)}
+.hlegend span{display:inline-flex;gap:3px;align-items:center}
+.hlegend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.dayedit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14.5px}
+.dayedit b{font-weight:600}
+.dayedit .grow{flex:1;min-width:160px}
+
+/* time card on a week */
+.todayrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.todayrow span{flex:1;min-width:140px;font-size:14.5px}
+.todayrow b{font:500 18px var(--mono)}
+
+/* focus session */
+#focus{position:fixed;inset:0;z-index:40;background:#141a2e;color:#fff;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding-block:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#focus.brk{background:#0c4a37}
+#focus :focus-visible{outline-color:#fff}
+.fbox{width:min(660px,100%);display:flex;flex-direction:column;gap:18px;text-align:center;align-items:center}
+.fbox h2{color:rgba(255,255,255,.7);margin:0}
+.fq{font:700 clamp(24px,4vw,34px)/1.15 var(--display);margin:0;text-wrap:balance}
+.fgoal{font:600 clamp(18px,3vw,24px)/1.3 var(--display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.fclock{font:500 clamp(76px,21vw,168px)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.fbar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--c);transition:width 1s linear}
+.fmeta{font:400 13px/1.5 var(--mono);color:rgba(255,255,255,.66);margin:0}
+.fbox .actions{justify-content:center}
+.fbox .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.fbox .btn:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.fbox .btn.primary{background:#fff;color:#141a2e;border-color:#fff}
+.fbox .btn.big{font-size:17px;padding:12px 20px}
+.fbox form{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+.fbox input{width:100%;font-size:18px;padding:13px 15px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff}
+.fbox input::placeholder{color:rgba(255,255,255,.45)}
+.fwarn{color:#ffc9a8;font-size:14px;margin:0}
+#fpill{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;background:#141a2e;color:#fff;border:0;border-radius:999px;padding:11px 18px;font:500 15px var(--mono);font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 8px 24px rgba(20,26,46,.28)}
+#fpill.brk{background:#0c4a37}
+
 @media (max-width:860px){
   .shell{display:block}
   .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -210,6 +275,7 @@ textarea:focus,input:focus{background:var(--surface)}
   .cols{grid-template-columns:minmax(0,1fr)}
   .map{grid-template-columns:repeat(14,minmax(0,1fr))}
   .hero .big{font-size:120px;bottom:-22px;opacity:.7}
+  .todaycard{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){
   .map{grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -238,11 +304,14 @@ textarea:focus,input:focus{background:var(--surface)}
   </div>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div id="focus" role="dialog" aria-modal="true" aria-label="Focus session" hidden></div>
+<button id="fpill" type="button" hidden></button>
 
 <script>
 (function(){
 'use strict';
-var DEF_START='2026-12-01', DAY=864e5, TARGET=11, KEY='arena-tracker-v2', TKEY='arena-timer-v1';
+var DEF_START='2026-12-01', DAY=864e5, TARGET=11, DAILY=1.5, MINDAY=30, KEY='arena-tracker-v2', FKEY='arena-focus-v1';
+var FOCUS_MS=50*60e3, BREAK_MS=10*60e3, BUFFERS=[24,30,36];
 var SITE='https://learn.arena.education/';
 var REPO='https://github.com/ARENA-education/ARENA_materials';
 var SLACK='https://info-arena.github.io/ARENA_img/slack.html';
@@ -381,7 +450,31 @@ function steps(n){
 }
 function stepStat(n){var st=steps(n),c=gw(n).c||{},d=0;st.forEach(function(s){if(c[s.k])d++;});return {d:d,n:st.length};}
 function hasText(g){return !!((g.n&&g.n.trim())||(g.s||[]).some(function(x){return x&&x.trim();}));}
-function loadLocal(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.w)S=o;}catch(e){}}
+function loadLocal(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.w)S=o;}catch(e){}if(!S.days)S.days={};}
+
+/* daily log: S.days['YYYY-MM-DD'] = {m:minutes, z:distractions, s:focus sessions, t:timestamp} */
+S.days={};
+function dkey(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function pkey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function todayKey(){return dkey(new Date());}
+function dayMin(k){return +((S.days[k]||{}).m)||0;}
+function dayLabel(k){var d=pkey(k);return DOW[d.getDay()].slice(0,3)+' '+fmtD(d);}
+function weekHours(n){var d=weekStart(n),m=0;for(var i=0;i<7;i++){m+=dayMin(dkey(d));d=addDays(d,1);}return m/60+(+gw(n).h||0);}
+function logDay(k,dm,dz,ds){
+  var o=Object.assign({m:0,z:0,s:0},S.days[k]);
+  o.m=Math.max(0,Math.min(1440,o.m+(dm||0)));o.z+=dz||0;o.s+=ds||0;o.t=Date.now();
+  S.days[k]=o;saveLocal();dirty.days=1;
+  clearTimeout(timer);timer=setTimeout(flush,900);
+  render();
+}
+function streaks(){
+  var t=new Date(),d=dayMin(dkey(t))>=MINDAY?t:addDays(t,-1),cur=0;
+  while(dayMin(dkey(d))>=MINDAY){cur++;d=addDays(d,-1);}
+  var ks=Object.keys(S.days).filter(function(k){return dayMin(k)>=MINDAY;}).sort(),best=0,run=0,prev=null;
+  ks.forEach(function(k){var d2=pkey(k);run=(prev&&Math.round((d2-prev)/DAY)===1)?run+1:1;prev=d2;if(run>best)best=run;});
+  return {cur:cur,best:Math.max(best,cur),today:dayMin(dkey(t))>=MINDAY};
+}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 /* saving: one small document per week in the viewer's private space */
@@ -406,7 +499,11 @@ async function flush(){
   saving=true;
   var ks=Object.keys(dirty);dirty={};
   for(var i=0;i<ks.length;i++){
-    try{await col.doc('w'+ks[i]).set(JSON.parse(JSON.stringify(gw(ks[i]))));failed=false;}
+    try{
+      if(ks[i]==='days')await col.doc('days').set({d:JSON.parse(JSON.stringify(S.days)),t:Date.now()});
+      else await col.doc('w'+ks[i]).set(JSON.parse(JSON.stringify(gw(ks[i]))));
+      failed=false;
+    }
     catch(e){failed=true;}
   }
   saving=false;
@@ -417,6 +514,10 @@ function adopt(snap){
   var changed=false;
   snap.docs.forEach(function(d){
     var m=/^w(\d+)$/.exec(d.id),o=d.data();
+    if(d.id==='days'&&o&&o.d){
+      Object.keys(o.d).forEach(function(k){var r=o.d[k];if(r&&(r.t||0)>((S.days[k]||{}).t||0)){S.days[k]=r;changed=true;}});
+      return;
+    }
     if(!m||!o)return;
     var n=+m[1];if(n<0||n>42)return;
     if((o.t||0)>(gw(n).t||0)){S.w[n]=o;changed=true;}
@@ -436,25 +537,142 @@ async function connect(){
     adopt(snap);
     /* push anything this browser has that the account lacks */
     Object.keys(S.w).forEach(function(n){if((gw(n).t||0)>(remote['w'+n]||0))dirty[n]=1;});
+    if(Object.keys(S.days).some(function(k){return (S.days[k].t||0)>(remote.days||0);}))dirty.days=1;
     if(Object.keys(dirty).length)flush();
     setStatus();
+    /* the time zone lets the evening reminder work out "today" the way this browser does */
+    var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+    if(tz&&gw(0).tz!==tz)setW(0,{tz:tz},true);
     c.onSnapshot(adopt,function(){});
   }catch(e){setStatus();}
 }
 
-/* timer */
-var T=null;
-try{T=JSON.parse(localStorage.getItem(TKEY)||'null');}catch(e){}
-function saveT(){try{if(T)localStorage.setItem(TKEY,JSON.stringify(T));else localStorage.removeItem(TKEY);}catch(e){}}
-function clockText(){
-  if(!T)return '0:00:00';
-  var s=Math.max(0,Math.floor((Date.now()-T.start)/1000));
-  return Math.floor(s/3600)+':'+pad2(Math.floor(s/60)%60)+':'+pad2(s%60);
+/* focus sessions: 50 minutes on, 10 off. F lives in this browser so a reload keeps the clock. */
+var F=null,fOpen=false,wl=null,actx=null;
+try{F=JSON.parse(localStorage.getItem(FKEY)||'null');}catch(e){}
+try{localStorage.removeItem('arena-timer-v1');}catch(e){}
+if(F&&F.phase==='setup')F=null;
+fOpen=!!F;
+function saveF(){try{if(F)localStorage.setItem(FKEY,JSON.stringify(F));else localStorage.removeItem(FKEY);}catch(e){}}
+function fEl(){return F?F.acc+(F.run?Date.now()-F.run:0):0;}
+function fLeft(){return Math.max(0,F.len-fEl());}
+function mmss(ms){var s=Math.ceil(ms/1000);return pad2(Math.floor(s/60))+':'+pad2(s%60);}
+async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',function(){wl=null;});renderFocus();}}catch(e){}}
+function unwake(){if(wl){try{wl.release();}catch(e){}wl=null;}}
+function primeAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();}catch(e){}}
+function chime(){
+  if(!actx)return;
+  try{[0,.32,.64].forEach(function(off){
+    var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+off;
+    o.frequency.value=off>.6?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.3);
+  });}catch(e){}
 }
-setInterval(function(){
-  var el=$('#clock');if(el&&T)el.textContent=clockText();
-  $('#top-info').textContent=T?'Timer '+clockText():'';
-},1000);
+function openFocus(n){
+  if(F&&F.phase!=='setup'){fOpen=true;renderFocus();return;}
+  F={phase:'setup',w:n};fOpen=true;renderFocus();
+  var i=$('#fgoal');if(i)i.focus();
+}
+function closeFocus(){F=null;saveF();fOpen=false;unwake();renderFocus();render();}
+function renderFocus(){
+  var box=$('#focus'),pill=$('#fpill');
+  if(!F||!fOpen){
+    box.hidden=true;box.innerHTML='';document.body.style.overflow='';
+    var showPill=F&&F.phase!=='setup';pill.hidden=!showPill;
+    if(showPill)tickPill();
+    return;
+  }
+  pill.hidden=true;box.hidden=false;document.body.style.overflow='hidden';
+  var n=F.w,c=chapterOf(n),h='',brk=F.phase==='break'||F.phase==='over';
+  box.className='k'+c.id+(brk?' brk':'');
+  var wk='Week '+n+' &middot; '+esc(W[n-1][1]);
+  if(F.phase==='setup'){
+    h='<h2>Focus session &middot; Week '+n+'</h2><p class="fq">What is this session for?</p>'
+      +'<form id="fform"><input id="fgoal" maxlength="140" autocomplete="off" placeholder="For example: finish 0.1 batched operations" aria-label="What this session is for" value="'+esc(F.draft||'')+'">'
+      +'<p class="fwarn" id="fwarn" hidden>Write one line first, so you know what done looks like.</p>'
+      +'<div class="actions"><button class="btn primary big" type="submit">Start 50 minutes</button><button class="btn" type="button" data-f="cancel">Cancel</button></div></form>'
+      +'<p class="fmeta">50 minutes of focus, then a 10 minute break. When it ends, the time goes to today and your line goes to week '+n+'\'s notes.</p>';
+  }else if(F.phase==='focus'){
+    h='<h2>Focus &middot; '+wk+'</h2><p class="fgoal">'+esc(F.goal)+'</p>'
+      +'<div class="fclock" id="fclock">'+mmss(fLeft())+'</div><div class="fbar"><i id="fbar" style="width:'+(fEl()/F.len*100)+'%"></i></div>'
+      +'<p class="fmeta" id="fz">'+(F.run?'':'Paused. ')+'Distracted '+F.z+' time'+(F.z===1?'':'s')+(wl?'. Screen stays awake while this runs.':'.')+'</p>'
+      +'<div class="actions"><button class="btn primary big" type="button" data-f="z">I got distracted</button>'
+      +'<button class="btn" type="button" data-f="pause">'+(F.run?'Pause':'Resume')+'</button><button class="btn" type="button" data-f="end">End session</button><button class="btn" type="button" data-f="hide">Hide</button></div>';
+  }else if(F.phase==='ask'){
+    var mins=Math.round(F.acc/60000);
+    h='<h2>'+mins+' minute'+(mins===1?'':'s')+' done &middot; Week '+n+'</h2><p class="fq">Did you do it?</p><p class="fgoal">'+esc(F.goal)+'</p>'
+      +'<div class="actions"><button class="btn primary big" type="button" data-f="yes">Yes</button><button class="btn big" type="button" data-f="partly">Partly</button><button class="btn big" type="button" data-f="no">No</button></div>'
+      +'<p class="fmeta">Distracted '+F.z+' time'+(F.z===1?'':'s')+'. The time goes to today and this line goes to week '+n+'\'s notes.</p>';
+  }else if(F.phase==='break'){
+    h='<h2>Break</h2><div class="fclock" id="fclock">'+mmss(fLeft())+'</div><div class="fbar"><i id="fbar" style="width:'+(fEl()/F.len*100)+'%"></i></div>'
+      +'<p class="fgoal">Stand up, drink water, look at something far away.</p>'
+      +(F.last?'<p class="fmeta">Logged '+F.last+' min to today.</p>':'')
+      +'<div class="actions"><button class="btn primary" type="button" data-f="again">Skip break, start another</button><button class="btn" type="button" data-f="close">Done for now</button><button class="btn" type="button" data-f="hide">Hide</button></div>';
+  }else{
+    h='<h2>Break is over</h2><p class="fq">Ready for another 50 minutes?</p>'
+      +(F.last?'<p class="fmeta">Logged '+F.last+' min to today.</p>':'')
+      +'<div class="actions"><button class="btn primary big" type="button" data-f="again">Start another session</button><button class="btn" type="button" data-f="close">Done for now</button></div>';
+  }
+  box.innerHTML='<div class="fbox">'+h+'</div>';
+}
+function tickPill(){
+  var pill=$('#fpill');if(!F||pill.hidden)return;
+  pill.className=(F.phase==='break'||F.phase==='over')?'brk':'';
+  pill.textContent=F.phase==='focus'?(F.run?'Focus '+mmss(fLeft()):'Focus paused'):(F.phase==='break'?'Break '+mmss(fLeft()):(F.phase==='ask'?'Session done. Log it':'Break is over'));
+}
+function fTick(){
+  if(F&&F.run&&(F.phase==='focus'||F.phase==='break')&&fLeft()<=0){
+    if(F.phase==='focus'){F.acc=F.len;F.run=null;F.phase='ask';}
+    else{F.run=null;F.phase='over';unwake();}
+    saveF();chime();fOpen=true;renderFocus();
+    try{document.title=F.phase==='ask'?'Session done':'Break is over';setTimeout(function(){document.title='ARENA Tracker';},8000);}catch(e){}
+  }
+  if(F&&fOpen&&F.run){
+    var c=$('#fclock'),b=$('#fbar');if(c)c.textContent=mmss(fLeft());if(b)b.style.width=(fEl()/F.len*100)+'%';
+  }
+  tickPill();topInfo();
+}
+function topInfo(){
+  var el=$('#top-info');if(!el)return;
+  el.textContent=(F&&F.run)?(F.phase==='focus'?'Focus ':'Break ')+mmss(fLeft()):'Today '+fmtH(dayMin(todayKey())/60)+' h';
+}
+setInterval(fTick,1000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(F&&F.run&&F.phase==='focus')wake();fTick();}});
+function fAnswer(res){
+  var mins=Math.round(F.acc/60000),n=F.w,g=gw(n),d=pkey(F.day);
+  var word=res==='yes'?'done':(res==='partly'?'partly done':'not done');
+  var line='- '+DOW[d.getDay()].slice(0,3)+' '+fmtD(d)+', '+mins+' min focus: '+F.goal+' ('+word+')'+(F.z?', distracted '+F.z+'x':'');
+  var day=F.day,z=F.z;
+  F={phase:'break',w:n,acc:0,run:Date.now(),len:BREAK_MS,z:0,last:mins};saveF();
+  S.w[n]=Object.assign({},g,{n:(g.n&&g.n.trim()?g.n.replace(/\s+$/,'')+'\n':'')+line,t:Date.now()});dirty[n]=1;
+  logDay(day,mins,z,1);
+  renderFocus();
+}
+$('#focus').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=($('#fgoal').value||'').trim();
+  if(!v){$('#fwarn').hidden=false;$('#fgoal').focus();return;}
+  primeAudio();
+  F={phase:'focus',w:F.w,goal:v,day:todayKey(),acc:0,run:Date.now(),len:FOCUS_MS,z:0};saveF();wake();renderFocus();topInfo();
+});
+$('#focus').addEventListener('input',function(e){if(e.target.id==='fgoal'&&F)F.draft=e.target.value;});
+$('#focus').addEventListener('click',function(e){
+  var b=e.target.closest('[data-f]');if(!b||!F)return;
+  var a=b.getAttribute('data-f');
+  if(a==='cancel'||a==='close'){closeFocus();return;}
+  if(a==='hide'){fOpen=false;renderFocus();return;}
+  if(a==='z'){F.z++;saveF();var z=$('#fz');renderFocus();return;}
+  if(a==='pause'){if(F.run){F.acc=fEl();F.run=null;unwake();}else{F.run=Date.now();wake();}saveF();renderFocus();return;}
+  if(a==='end'){
+    F.acc=fEl();F.run=null;unwake();
+    if(F.acc<60e3){closeFocus();return;}
+    F.phase='ask';saveF();renderFocus();return;
+  }
+  if(a==='yes'||a==='partly'||a==='no'){fAnswer(a);return;}
+  if(a==='again'){primeAudio();F={phase:'setup',w:focusWeekFor(F.w)};renderFocus();var i=$('#fgoal');if(i)i.focus();}
+});
+$('#fpill').addEventListener('click',function(){fOpen=true;renderFocus();});
+function focusWeekFor(n){return n||focusWeek();}
 
 /* a short burst of chapter-coloured squares when a week is finished */
 function burst(){
@@ -490,7 +708,7 @@ function matches(n){
   var hay=[w[1],w[2],'week '+n,steps(n).map(function(s){return s.t;}).join(' '),g.n||'',(g.s||[]).join(' ')].join(' ').toLowerCase();
   return hay.indexOf(query)>=0;
 }
-function rowState(n){var g=gw(n),st=stepStat(n);return g.d?' done':(st.d||g.h||hasText(g)?' part':'');}
+function rowState(n){var g=gw(n),st=stepStat(n);return g.d?' done':(st.d||weekHours(n)||hasText(g)?' part':'');}
 function buildSide(){
   var r=route(),cw=curWeek(),html='',any=false;
   CH.forEach(function(c){
@@ -526,7 +744,7 @@ $('#chs').addEventListener('toggle',function(e){
 /* shared pieces */
 function totals(){
   var o={done:0,hours:0,sd:0,sn:0};
-  for(var n=1;n<=42;n++){var g=gw(n),st=stepStat(n);if(g.d)o.done++;o.hours+=+g.h||0;o.sd+=st.d;o.sn+=st.n;}
+  for(var n=1;n<=42;n++){var g=gw(n),st=stepStat(n);if(g.d)o.done++;o.hours+=weekHours(n);o.sd+=st.d;o.sn+=st.n;}
   return o;
 }
 function weekMap(){
@@ -555,7 +773,7 @@ function stepList(n){
 }
 function chart(){
   var Wd=840,Ht=150,pl=30,pr=6,pt=10,pb=26,bw=15,gap=(Wd-pl-pr-42*bw)/41,hs=[],n,mx=14,cw=curWeek();
-  for(n=1;n<=42;n++){var v=+gw(n).h||0;hs.push(v);if(v>mx)mx=Math.ceil(v);}
+  for(n=1;n<=42;n++){var v=weekHours(n);hs.push(v);if(v>mx)mx=Math.ceil(v);}
   function y(v){return pt+(Ht-pt-pb)*(1-v/mx);}
   var s='<svg viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="Hours logged in each of the 42 weeks against an 11 hour target">';
   s+='<line class="grid" x1="'+pl+'" x2="'+(Wd-pr)+'" y1="'+y(0)+'" y2="'+y(0)+'"/>';
@@ -577,13 +795,14 @@ function chart(){
 /* dashboard */
 function viewHome(){
   var tt=totals(),days=daysFromStart(),cw=curWeek(),before=days<0,after=cw>42,fw=focusWeek();
-  var g=gw(fw),w=W[fw-1],c=chapterOf(fw),st=stepStat(fw),fh=+g.h||0,su=stepStat(0);
+  var g=gw(fw),w=W[fw-1],c=chapterOf(fw),st=stepStat(fw),fh=weekHours(fw),su=stepStat(0);
   var head,lede;
   if(before){head='Starts '+DOW[startDate().getDay()]+' '+fmtD(startDate());lede='In '+(-days)+' day'+(-days===1?'':'s')+'. Use the time to get the environment installed. Week 1 is NumPy, einops and tensor shapes.';}
   else if(after){head='The plan has run its 42 weeks';lede=tt.done+' of 42 weeks ticked off. Use the buffer weeks to close any gaps.';}
-  else{head='Week '+cw+' of 42';lede='Tick steps as you finish them, log your hours, and write the five-line summary on Sunday.';}
+  else{head='Week '+cw+' of 42';lede='Run a focus session, tick steps as you finish them, and write the five-line summary at the end of the week.';}
   var h='<header><div class="eyebrow">ARENA study plan &middot; '+fmtD(startDate(),1)+' to '+fmtD(endDate(),1)+'</div><h1>'+head+'</h1><p class="lede">'+lede+'</p></header>';
 
+  h+=behind()+todayCard(fw)+heatCard();
   h+='<section class="card"><div class="head"><h2>The 42 weeks</h2><span>'+tt.done+' done</span></div>'+weekMap()+'</section>';
 
   h+='<section class="card focus k'+c.id+'"><div class="focus-top"><span class="eyebrow">'+(before?'Up next':(after?'Last week':'This week'))+' &middot; Chapter '+c.id+'</span><span>Week '+fw+' &middot; '+range(fw)+'</span></div>'
@@ -591,7 +810,7 @@ function viewHome(){
     +'<div class="duo"><div><span>'+st.d+' of '+st.n+' steps</span><div class="meter"><i style="width:'+(st.d/st.n*100)+'%"></i></div></div>'
     +'<div><span>'+fmtH(fh)+' of '+TARGET+' h</span><div class="meter"><i style="width:'+Math.min(100,fh/TARGET*100)+'%"></i></div></div></div>'
     +'<div class="actions"><a class="btn primary" href="#w'+fw+'">Open week '+fw+'</a>'
-    +'<button class="btn" type="button" data-act="addh" data-n="'+fw+'" data-v="1">+1 h</button>'
+    +'<button class="btn" type="button" data-act="focus" data-n="'+fw+'">Start focus session</button>'
     +'<button class="btn" type="button" data-act="done" data-n="'+fw+'">'+(g.d?'Week done. Undo':'Mark week done')+'</button></div></section>';
 
   var setup='<section class="card"><div class="head"><h2>Get set up</h2><span>'+su.d+' of '+su.n+'</span></div>'+stepList(0)+'</section>';
@@ -599,14 +818,14 @@ function viewHome(){
 
   var pace='&ndash;',ps='Compared from week 2',pc='s';
   if(!before&&cw>=2){
-    var el=Math.min(cw-1,42),lg=0;for(var k=1;k<=el;k++)lg+=+gw(k).h||0;
+    var el=Math.min(cw-1,42),lg=0;for(var k=1;k<=el;k++)lg+=weekHours(k);
     var delta=lg-TARGET*el;pace=(delta>0?'+':'')+fmtH(delta)+' h';
     if(delta>=0){ps='Ahead of '+TARGET+' h a week';pc='s ahead';}else{ps='Behind '+TARGET+' h a week';pc='s behind';}
   }
   h+='<section class="tiles" aria-label="Progress">'
     +'<div class="card tile"><div class="k">Weeks done</div><div class="v">'+tt.done+' / 42</div><div class="s">'+Math.round(tt.done/42*100)+'% of the plan</div></div>'
     +'<div class="card tile"><div class="k">Steps ticked</div><div class="v">'+tt.sd+' / '+tt.sn+'</div><div class="s">Across all chapters</div></div>'
-    +'<div class="card tile"><div class="k">Hours logged</div><div class="v">'+fmtH(tt.hours)+'</div><div class="s">Target 10 to 13 h a week</div></div>'
+    +'<div class="card tile"><div class="k">Hours logged</div><div class="v">'+fmtH(tt.hours)+'</div><div class="s">Target '+TARGET+' h a week, '+DAILY+' h a day</div></div>'
     +'<div class="card tile"><div class="k">Against plan</div><div class="v">'+pace+'</div><div class="'+pc+'">'+ps+'</div></div></section>';
 
   h+='<section><h2>Chapters</h2><div class="chcards">';
@@ -623,9 +842,76 @@ function viewHome(){
   h+='<section class="card chart"><h2>Hours per week</h2>'+chart()+'<p class="note-s">Dashed line is the 11 h core week. Faded bars are under 10 h. Select a bar to open that week.</p></section>';
   h+='<section><h2>Milestones</h2><ul class="miles">'+MILES.map(function(m){return '<li><a href="#w'+m.w+'"'+(gw(m.w).d?' class="on"':'')+'>'+esc(m.t)+'</a></li>';}).join('')+'</ul></section>';
   if(su.d>=su.n)h+=setup;
-  h+='<section class="card"><h2><label for="pstart">Plan start date</label></h2><div class="actions"><input id="pstart" type="date" value="'+startStr()+'" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:400 14px var(--mono)"><button class="btn" type="button" data-act="startnow">Start week 1 today</button></div><p class="note-s">Week 1 begins on this date and every later week moves with it. Your ticks, hours and notes stay with their week numbers.</p></section>';
+  h+='<section class="card"><h2><label for="pstart">Plan start date</label></h2><div class="actions"><input id="pstart" type="date" value="'+startStr()+'" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:400 14px var(--mono)"><button class="btn" type="button" data-act="startnow">Start week 1 today</button></div><p class="note-s">Week 1 begins on this date and every later week moves with it. Ticks and notes stay with their week numbers. Daily time stays on its date, so it may count toward a different week.</p></section>';
   h+='<section><h2>Links</h2><div class="actions"><a class="btn primary" href="'+NOTION+'" target="_blank" rel="noopener">My Notion: ARENA</a><a class="btn" href="'+SITE+'" target="_blank" rel="noopener">Course site</a><a class="btn" href="'+REPO+'" target="_blank" rel="noopener">ARENA_materials on GitHub</a><a class="btn" href="'+SLACK+'" target="_blank" rel="noopener">Slack invite</a></div><p class="note-s">Found a mistake in the material? Report it in #errata on the Slack.</p></section>';
   return h;
+}
+
+/* behind-schedule warning */
+function behind(){
+  var cw=curWeek();if(cw<1||cw>42)return '';
+  var out=[],di=daysFromStart()%7+1,wh=weekHours(cw);
+  if(di>=4&&wh<4){
+    var left=8-di,need=Math.ceil((TARGET-wh)/left*10)/10,end=addDays(weekStart(cw),6);
+    out.push('Day '+di+' of week '+cw+' and only '+fmtH(wh)+' h logged. To reach '+TARGET+' h by '+DOW[end.getDay()]+' '+fmtD(end)+', study '+need+' h a day for the '+left+' day'+(left===1?'':'s')+' left, today included.');
+  }
+  if(cw>=2){
+    var lg=0;for(var k=1;k<cw;k++)lg+=weekHours(k);
+    var def=TARGET*(cw-1)-lg;
+    if(def>TARGET){
+      var nb=0;BUFFERS.forEach(function(b){if(!nb&&b>=cw)nb=b;});
+      out.push('You are '+fmtH(Math.round(def*10)/10)+' h behind plan, more than a full week. '+(nb?'Use week '+nb+' ('+esc(W[nb-1][1])+', starting '+fmtD(weekStart(nb))+') to catch up, and aim for 13 h a week until then.':'There are no buffer weeks left. Move the plan start date at the bottom of this page to give yourself room.'));
+    }
+  }
+  if(!out.length)return '';
+  return '<section class="banner" role="status"><b>You are falling behind</b>'+out.map(function(t){return '<p>'+t+'</p>';}).join('')+'</section>';
+}
+
+/* today and streak */
+function todayCard(fw){
+  var k=todayKey(),tm=dayMin(k)/60,sk=streaks(),z=(S.days[k]||{}).z||0,ss=(S.days[k]||{}).s||0,cw=curWeek();
+  var keep=sk.today?(tm>=DAILY?'Today\'s target is done. Anything more is a bonus.':'Today counts toward your streak. '+fmtH(Math.round((DAILY-tm)*100)/100)+' h more reaches the daily target.')
+    :(sk.cur?'Study 30 minutes today to keep your '+sk.cur+'-day streak.':'A day counts toward the streak once you study 30 minutes.');
+  return '<section class="card todaycard k'+chapterOf(fw).id+'"><div><div class="eyebrow">Today &middot; '+dayLabel(k)+(cw>=1&&cw<=42?' &middot; week '+cw+', day '+(daysFromStart()%7+1):'')+'</div>'
+    +'<div class="big">'+fmtH(tm)+' <span>of '+DAILY+' h today</span></div>'
+    +'<div class="meter"><i style="width:'+Math.min(100,tm/DAILY*100)+'%"></i></div>'
+    +'<div class="actions"><button class="btn primary" type="button" data-act="focus" data-n="'+fw+'">'+(F&&F.phase!=='setup'?'Return to focus session':'Start focus session')+'</button>'
+    +'<button class="btn" type="button" data-act="addm" data-v="30">+30 min</button><button class="btn" type="button" data-act="addm" data-v="-30" aria-label="Remove 30 minutes from today">&minus;30 min</button></div></div>'
+    +'<div class="streak"><div class="hot"><span class="v">'+sk.cur+'</span><span class="k">Day streak</span></div><div><span class="v">'+sk.best+'</span><span class="k">Best streak</span></div><div><span class="v">'+z+'</span><span class="k">Distracted today</span></div></div>'
+    +'<p class="keep">'+keep+(ss?' '+ss+' focus session'+(ss===1?'':'s')+' today.':'')+'</p></section>';
+}
+
+/* calendar of study days: one column per plan week, one row per weekday */
+var selDay=null;
+function heatCard(){
+  var sd=startDate(),tk=todayKey(),studied=0,past=0,h='<div class="heatwrap"><div class="heat" role="grid" aria-label="Study time on each day of the plan">';
+  for(var r=0;r<7;r++)h+='<span class="hlab" style="grid-column:1;grid-row:'+(r+1)+'">'+(r%2===0?DOW[(sd.getDay()+r)%7].slice(0,3):'')+'</span>';
+  for(var n=1;n<=42;n++){
+    var c=chapterOf(n).id;
+    for(var r2=0;r2<7;r2++){
+      var d=addDays(sd,(n-1)*7+r2),k=dkey(d),m=dayMin(k),fut=k>tk,cls='dcell k'+c,st='';
+      if(fut)cls+=' fut';
+      else{
+        past++;if(m>=MINDAY)studied++;
+        if(m>0)st='background:color-mix(in srgb,var(--c) '+(m<30?28:m<60?48:m<90?72:100)+'%,#fff)';
+        else if(k!==tk)cls+=' miss';
+      }
+      if(k===tk)cls+=' today';
+      if(k===(selDay||tk))cls+=' sel';
+      var z=(S.days[k]||{}).z||0;
+      h+='<button type="button" class="'+cls+'" style="grid-column:'+(n+1)+';grid-row:'+(r2+1)+';'+st+'" data-act="day" data-day="'+k+'"'+(fut?' disabled':'')
+        +' aria-label="'+dayLabel(k)+(fut?'':', '+fmtH(m/60)+' hours'+(z?', distracted '+z+' times':''))+'" title="'+dayLabel(k)+(fut?'':': '+fmtH(m/60)+' h'+(z?', distracted '+z+'x':''))+'"></button>';
+    }
+  }
+  CH.forEach(function(c){h+='<span class="wlab k'+c.id+'" style="grid-column:'+(c.from+1)+';grid-row:8">W'+c.from+'</span>';});
+  h+='</div></div>';
+  var lg='<div class="hlegend"><span>Less</span><span><i style="background:var(--raise)"></i><i style="background:color-mix(in srgb,var(--c1) 28%,#fff)"></i><i style="background:color-mix(in srgb,var(--c1) 48%,#fff)"></i><i style="background:color-mix(in srgb,var(--c1) 72%,#fff)"></i><i style="background:var(--c1)"></i></span><span>More</span><span><i style="background:color-mix(in srgb,var(--warn) 24%,#fff)"></i> Missed day</span><span>Colour follows the chapter</span></div>';
+  var k2=selDay||tk,o=S.days[k2]||{},m2=dayMin(k2);
+  var ed='<div class="dayedit"><span class="grow"><b>'+(k2===tk?'Today, ':'')+dayLabel(k2)+'</b>: <span class="mono">'+fmtH(m2/60)+' h</span>'+(o.s?' &middot; '+o.s+' focus session'+(o.s===1?'':'s'):'')+(o.z?' &middot; distracted '+o.z+'x':'')+'</span>'
+    +'<button class="btn sm" type="button" data-act="addm" data-day="'+k2+'" data-v="-30" aria-label="Remove 30 minutes from '+dayLabel(k2)+'">&minus;30 min</button>'
+    +'<button class="btn sm" type="button" data-act="addm" data-day="'+k2+'" data-v="30">+30 min</button>'
+    +'<button class="btn sm" type="button" data-act="addm" data-day="'+k2+'" data-v="60">+1 h</button></div>';
+  return '<section class="card"><div class="head"><h2>Study days</h2><span>'+studied+' of '+past+' day'+(past===1?'':'s')+' studied</span></div>'+h+lg+ed+'<p class="note-s">A day counts once you study 30 minutes. Select a day to fix its time.</p></section>';
 }
 
 /* chapter overview */
@@ -649,27 +935,25 @@ function viewChapter(id){
 
 /* week workspace */
 function viewWeek(n){
-  var g=gw(n),w=W[n-1],c=chapterOf(n),ss=stepStat(n),hv=+g.h||0,sm=g.s||[],rd=READ[n]||[];
+  var g=gw(n),w=W[n-1],c=chapterOf(n),ss=stepStat(n),hv=weekHours(n),sm=g.s||[],rd=READ[n]||[],cw=curWeek();
   var h='<header class="hero k'+c.id+'"><span class="big" aria-hidden="true">'+pad2(n)+'</span><div class="eyebrow"><a href="#ch'+c.id+'" style="text-decoration:none">Chapter '+c.id+' &middot; '+esc(c.name)+'</a></div><h1>'+esc(w[1])+'</h1>'
     +'<div class="meta"><span>Week '+n+' &middot; '+range(n)+(n===curWeek()?' &middot; this week':'')+'</span>'+tag(n)+'</div>'
     +'<p class="goal"><span>Done when</span>'+esc(w[2])+'</p>'
     +'<div class="actions" style="margin-top:16px"><button class="btn primary'+(g.d?' is-done':'')+'" type="button" id="done-btn" data-act="done" data-n="'+n+'" aria-pressed="'+(g.d?'true':'false')+'">'+(g.d?'Week done':(ss.d===ss.n?'All steps ticked. Mark week done':'Mark week done'))+'</button>'
     +'<a class="btn" href="'+c.url+'" target="_blank" rel="noopener">Open Chapter '+c.id+' on ARENA</a></div></header>';
+  if(n===cw)h+=behind();
 
   h+='<div class="cols"><section class="card k'+c.id+'"><div class="head"><h2>Steps</h2><span>'+ss.d+' of '+ss.n+'</span></div>'+stepList(n)
     +'<form class="addrow" id="addstep"><input id="newstep" placeholder="Add your own step" aria-label="Add your own step" maxlength="140" autocomplete="off"><button class="btn" type="submit">Add</button></form></section>';
 
-  var run=T&&T.w===n;
-  h+='<div style="display:flex;flex-direction:column;gap:16px;min-width:0"><section class="card k'+c.id+'"><div class="head"><h2>Hours</h2><span id="h-of">'+fmtH(hv)+' of '+TARGET+' h</span></div>'
-    +'<div class="hrs"><button class="btn" type="button" data-act="addh" data-n="'+n+'" data-v="-0.5" aria-label="Remove half an hour">&minus;</button>'
-    +'<input type="number" id="hours" min="0" max="60" step="0.25" inputmode="decimal" aria-label="Hours this week" value="'+(g.h==null?'':g.h)+'" placeholder="0">'
-    +'<button class="btn" type="button" data-act="addh" data-n="'+n+'" data-v="0.5" aria-label="Add half an hour">+</button>'
-    +'<button class="btn" type="button" data-act="addh" data-n="'+n+'" data-v="1">+1 h</button></div>'
-    +'<div class="meter"><i id="h-fill" style="width:'+Math.min(100,hv/TARGET*100)+'%"></i></div>'
-    +'<div class="timer"><span class="clock'+(run?' run':'')+'"'+(run?' id="clock"':'')+'>'+(run?clockText():'0:00:00')+'</span>'
-    +(run?'<button class="btn" type="button" data-act="tstop">Stop and log time</button>'
-         :'<button class="btn" type="button" data-act="tstart" data-n="'+n+'">'+(T?'Timer runs on week '+T.w+'. Switch here':'Start study timer')+'</button>')
-    +'</div></section>';
+  var tk=todayKey(),tm=dayMin(tk)/60,act=F&&F.phase!=='setup';
+  h+='<div style="display:flex;flex-direction:column;gap:16px;min-width:0"><section class="card k'+c.id+'"><div class="head"><h2>Time</h2><span>Week '+n+': '+fmtH(hv)+' of '+TARGET+' h</span></div>'
+    +'<div class="meter"><i style="width:'+Math.min(100,hv/TARGET*100)+'%"></i></div>'
+    +'<div class="todayrow"><span>Today, '+dayLabel(tk)+': <b>'+fmtH(tm)+' h</b></span>'
+    +'<button class="btn sm" type="button" data-act="addm" data-v="-30" aria-label="Remove 30 minutes from today">&minus;30</button><button class="btn sm" type="button" data-act="addm" data-v="30">+30 min</button><button class="btn sm" type="button" data-act="addm" data-v="60">+1 h</button></div>'
+    +(n!==cw&&cw>=1&&cw<=42?'<p class="hint">Time logged today counts toward week '+cw+', the week today falls in.</p>':'')
+    +((+g.h||0)>0?'<p class="hint">Includes '+fmtH(+g.h)+' h logged before daily tracking. <button class="btn sm" type="button" data-act="clrh" data-n="'+n+'">Clear it</button></p>':'')
+    +'<div class="timer"><span class="hint" style="margin:0">50 min focus, 10 min break</span><button class="btn primary" type="button" data-act="focus" data-n="'+n+'">'+(act?'Return to focus session':'Start focus session')+'</button></div></section>';
   if(rd.length)h+='<section class="card k'+c.id+'"><h2>Reading</h2><ul class="links">'+rd.map(function(r){return '<li><a href="'+r[1]+'" target="_blank" rel="noopener">'+esc(r[0])+'</a></li>';}).join('')+'</ul></section>';
   var nu=notionUrl(g.u);
   h+='<section class="card k'+c.id+'"><h2>Notion</h2><div class="actions">'+(nu?'<a class="btn primary" href="'+esc(nu)+'" target="_blank" rel="noopener">Open this week\'s page</a>':'')+'<a class="btn" href="'+NOTION+'" target="_blank" rel="noopener">ARENA workspace</a></div>'
@@ -688,11 +972,12 @@ function viewWeek(n){
 
 /* journal */
 function journalText(){
-  var tt=totals(),lines=['ARENA tracker: '+tt.done+' of 42 weeks done, '+fmtH(tt.hours)+' hours logged'];
+  var tt=totals(),sk=streaks(),lines=['ARENA tracker: '+tt.done+' of 42 weeks done, '+fmtH(tt.hours)+' hours logged, streak '+sk.cur+' days (best '+sk.best+')'];
   for(var n=1;n<=42;n++){
     var g=gw(n),st=stepStat(n);
-    if(!(g.d||g.h||st.d||hasText(g)))continue;
-    lines.push('','Week '+n+(g.d?' [done] ':' [open] ')+W[n-1][1]+' ('+st.d+'/'+st.n+' steps'+(g.h?', '+fmtH(g.h)+' h':'')+')');
+    var wh=weekHours(n);
+    if(!(g.d||wh||st.d||hasText(g)))continue;
+    lines.push('','Week '+n+(g.d?' [done] ':' [open] ')+W[n-1][1]+' ('+st.d+'/'+st.n+' steps'+(wh?', '+fmtH(wh)+' h':'')+')');
     (g.s||[]).forEach(function(x,i){if(x&&x.trim())lines.push('  '+SUM[i]+': '+x.trim());});
     if(g.n&&g.n.trim())lines.push('  Notes: '+g.n.trim().replace(/\n/g,'\n  '));
   }
@@ -705,7 +990,7 @@ function viewJournal(){
   for(var n=1;n<=42;n++){
     var g=gw(n);if(!hasText(g)||!matches(n))continue;
     any=true;var c=chapterOf(n);
-    h+='<article class="card entry k'+c.id+'"><div class="eyebrow">Week '+n+' &middot; '+range(n)+(g.d?' &middot; done':'')+(g.h?' &middot; '+fmtH(g.h)+' h':'')+'</div><h3>'+esc(W[n-1][1])+'</h3><dl>';
+    h+='<article class="card entry k'+c.id+'"><div class="eyebrow">Week '+n+' &middot; '+range(n)+(g.d?' &middot; done':'')+(weekHours(n)?' &middot; '+fmtH(weekHours(n))+' h':'')+'</div><h3>'+esc(W[n-1][1])+'</h3><dl>';
     (g.s||[]).forEach(function(x,i){if(x&&x.trim())h+='<dt>'+SUM[i]+'</dt><dd>'+esc(x.trim())+'</dd>';});
     h+='</dl>'+(g.n&&g.n.trim()?'<pre>'+esc(g.n.trim())+'</pre>':'')+'<div class="actions"><a class="btn sm" href="#w'+n+'">Edit week '+n+'</a></div></article>';
   }
@@ -719,14 +1004,10 @@ function render(){
   if(fid&&a.selectionStart!=null&&a.type!=='number'&&a.type!=='checkbox'){try{ss=a.selectionStart;se=a.selectionEnd;}catch(e){}}
   $('#view').innerHTML=r.v==='week'?viewWeek(r.n):(r.v==='chapter'?viewChapter(r.c):(r.v==='journal'?viewJournal():viewHome()));
   if(fid){var el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(ss!=null){try{el.setSelectionRange(ss,se);}catch(e){}}}}
-  grow();renderSide();setStatus();
+  grow();renderSide();setStatus();topInfo();
 }
 function grow(){
   document.querySelectorAll('.sum textarea').forEach(function(t){t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+2)+'px';});
-}
-function addHours(n,v){
-  var h=Math.min(60,Math.max(0,(+gw(n).h||0)+v));
-  setW(n,{h:h||null});
 }
 function flash(b,m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o;},1800);}
 function copy(b,txt){
@@ -739,16 +1020,13 @@ view.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var act=b.getAttribute('data-act'),r=route(),n=+b.getAttribute('data-n')||r.n;
   if(act==='done'){var was=gw(n).d;setW(n,{d:was?0:1});if(!was)burst();}
-  else if(act==='addh'){addHours(n,+b.getAttribute('data-v'));}
+  else if(act==='addm'){logDay(b.getAttribute('data-day')||todayKey(),+b.getAttribute('data-v'));}
+  else if(act==='day'){selDay=b.getAttribute('data-day');render();var nb=document.querySelector('.dcell.sel');if(nb)nb.focus({preventScroll:true});}
+  else if(act==='focus'){openFocus(n||focusWeek());}
+  else if(act==='clrh'){setW(n,{h:null});}
   else if(act==='rmstep'){
     var k=b.getAttribute('data-k'),g=gw(n),c=Object.assign({},g.c);delete c[k];
     setW(n,{x:(g.x||[]).filter(function(o){return o.i!==k;}),c:c});
-  }
-  else if(act==='tstart'){T={w:n,start:Date.now()};saveT();render();}
-  else if(act==='tstop'){
-    if(!T)return;
-    var hrs=Math.round((Date.now()-T.start)/36e5*100)/100,tw=T.w;T=null;saveT();
-    if(hrs>0)addHours(tw,hrs);else render();
   }
   else if(act==='copy'){copy(b,journalText());}
   else if(act==='startnow'){var t=new Date();setW(0,{st:t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate())});}
@@ -771,12 +1049,6 @@ view.addEventListener('input',function(e){
     var s=(gw(r.n).s||[]).slice();while(s.length<5)s.push('');
     s[+t.getAttribute('data-sum')]=t.value;setW(r.n,{s:s},true);grow();
   }
-  else if(t.id==='hours'){
-    var v=parseFloat(t.value);v=isNaN(v)?null:Math.min(60,Math.max(0,v));
-    setW(r.n,{h:v},true);
-    $('#h-of').textContent=fmtH(v||0)+' of '+TARGET+' h';
-    $('#h-fill').style.width=Math.min(100,(v||0)/TARGET*100)+'%';
-  }
 });
 view.addEventListener('submit',function(e){
   e.preventDefault();
@@ -793,6 +1065,7 @@ $('#q').addEventListener('input',function(e){
 function closeNav(){document.body.classList.remove('nav-open');$('#menu').setAttribute('aria-expanded','false');}
 document.addEventListener('keydown',function(e){
   var t=e.target,typing=/^(INPUT|TEXTAREA)$/.test(t.tagName);
+  if(F&&fOpen){if(e.key==='Escape'){if(F.phase==='setup')closeFocus();else{fOpen=false;renderFocus();}}return;}
   if(e.key==='Escape'){closeNav();if(t.id==='q'){t.value='';query='';renderSide();t.blur();}return;}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   var r=route();
@@ -812,6 +1085,8 @@ window.addEventListener('hashchange',function(){render();window.scrollTo(0,0);})
 /* start */
 loadLocal();
 render();
+fTick();
+renderFocus();
 connect();
 })();
 </script>
