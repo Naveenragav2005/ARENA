@@ -269,6 +269,26 @@ textarea:focus,input:focus{background:var(--surface)}
 .fwarn{color:#ffc9a8;font-size:14px;margin:0}
 #fpill{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;background:#141a2e;color:#fff;border:0;border-radius:999px;padding:11px 18px;font:500 15px var(--mono);font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 8px 24px rgba(20,26,46,.28)}
 #fpill.brk{background:#0c4a37}
+#fpill.paused{background:#5a6377}
+.durs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.fbox .dur{min-width:76px}
+.fbox .dur[aria-pressed="true"]{background:#fff;color:#141a2e;border-color:#fff}
+.fbox .mins{width:92px;text-align:center;font:500 17px var(--mono);padding:10px 8px}
+.fbox .fmeta b{color:#fff;font-weight:500}
+.freward{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 16px;width:100%;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.freward .fbar i{background:#f2a900}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;background:#141a2e;color:#fff;border-radius:14px;padding:14px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 32px rgba(20,26,46,.3);max-width:calc(100% - 32px);font-size:15px}
+#toast b{color:#f2a900}
+#toast a{color:#141a2e;background:#f2a900;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600;white-space:nowrap}
+#mile{position:fixed;inset:0;z-index:46;background:rgba(20,26,46,.55);display:flex;align-items:center;justify-content:center;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mcard{background:var(--surface);border-radius:18px;max-width:520px;width:100%;padding:26px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(20,26,46,.35);border-top:6px solid var(--c0)}
+.mcard .eyebrow{color:color-mix(in srgb,var(--c0) 60%,#141a2e)}
+.mcard h2{font:700 clamp(26px,5vw,34px)/1.1 var(--display);letter-spacing:-.01em;color:var(--ink);text-transform:none;margin:0}
+.mcard p{margin:0;font-size:17px;line-height:1.5}
+.mtask{background:color-mix(in srgb,var(--c2) 10%,#fff);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.mtask input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.mtask label{cursor:pointer}
+.mtask span{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--good)}
 
 @media (max-width:860px){
   .shell{display:block}
@@ -313,12 +333,14 @@ textarea:focus,input:focus{background:var(--surface)}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="focus" role="dialog" aria-modal="true" aria-label="Focus session" hidden></div>
 <button id="fpill" type="button" hidden></button>
+<div id="toast" role="status" hidden></div>
+<div id="mile" hidden></div>
 
 <script>
 (function(){
 'use strict';
 var DEF_START='2026-12-01', DAY=864e5, TARGET=11, DAILY=1.5, MINDAY=30, KEY='arena-tracker-v2', FKEY='arena-focus-v1';
-var FOCUS_MS=50*60e3, BREAK_MS=10*60e3, BUFFERS=[24,30,36];
+var REWARD_MIN=90, BUFFERS=[24,30,36], DURKEY='arena-dur-v1';
 var SITE='https://learn.arena.education/';
 var REPO='https://github.com/ARENA-education/ARENA_materials';
 var SLACK='https://info-arena.github.io/ARENA_img/slack.html';
@@ -472,12 +494,87 @@ function dayMin(k){return +((S.days[k]||{}).m)||0;}
 function dayLabel(k){var d=pkey(k);return DOW[d.getDay()].slice(0,3)+' '+fmtD(d);}
 function weekHours(n){var d=weekStart(n),m=0;for(var i=0;i<7;i++){m+=dayMin(dkey(d));d=addDays(d,1);}return m/60+(+gw(n).h||0);}
 function logDay(k,dm,dz,ds){
+  var before=earned();
   var o=Object.assign({m:0,z:0,s:0},S.days[k]);
   o.m=Math.max(0,Math.min(1440,o.m+(dm||0)));o.z+=dz||0;o.s+=ds||0;o.t=Date.now();
   S.days[k]=o;saveLocal();dirty.days=1;
   clearTimeout(timer);timer=setTimeout(flush,900);
   render();
+  if(earned()>before)milestone();
 }
+/* every 1.5 h of study in total, added up across sessions and days, brings a message and a short break task */
+function totalMin(){var m=0;Object.keys(S.days).forEach(function(k){m+=dayMin(k);});for(var n=1;n<=42;n++)m+=(+gw(n).h||0)*60;return Math.round(m);}
+function earned(){return Math.floor(totalMin()/REWARD_MIN);}
+function toNext(){return REWARD_MIN-totalMin()%REWARD_MIN;}
+var toastT=null;
+function toast(html,ms){var t=$('#toast');t.innerHTML=html;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},ms||9000);}
+var MSGS=[
+ 'Another 1.5 hours in the bank. That is {total} of real work on {topic}, and nobody can take it back.',
+ 'Most people who start ARENA stop in the first month. You just did your {nth} block of 1.5 hours. Keep being the exception.',
+ 'Ninety minutes of focus is the hard part. The understanding you built in it compounds from here.',
+ 'You showed up and stayed. {total} studied so far, one block at a time.',
+ 'This is how researchers are made: unglamorous hours, stacked. Block {n} is done.',
+ 'Your future self, reading a paper on interpretability and actually following it, says thanks for this block.',
+ '{streak}You earned this pause. Take it properly, then come back sharper.',
+ 'Shapes, gradients, circuits: every one of them was confusing once. You just spent 1.5 hours making some of that confusion go away.',
+ 'Block {n} done. If something is still fuzzy, write it down now in this week\'s notes while it is fresh.',
+ 'Good work. The gap between reading about AI safety and doing it is exactly hours like these.',
+ '1.5 hours deeper into {topic}. Small steps, but they all point the same way.',
+ 'You did not wait to feel motivated. You started, and the motivation followed. That is the whole trick.',
+ '{total} studied. At this pace the 42 weeks stop being a plan and start being a record.',
+ 'Nice. That block counts double if you can explain one thing from it out loud in a sentence. Try it.',
+ 'Focus is a muscle and you just worked it for 90 minutes. It gets easier from here.',
+ 'Block {n}. Somewhere in the material you just covered is the idea that will click next week.',
+ '{streak}Consistency beats intensity. Today you were consistent.',
+ 'This one is done. Close the tab in your head for a few minutes; your brain keeps working on it in the background.',
+ 'Every expert in mech interp sat through blocks like this. You are doing the same thing they did.',
+ 'That is {total} of honest effort. Be a little proud of it.',
+ 'You chose this over scrolling. Good trade.',
+ 'Ninety minutes, done properly. Week {week} is moving.',
+ 'Progress you can measure: block {n}, {total} total. Keep the streak of blocks going.',
+ 'Hard material, real attention, finished block. That is a good day already.'
+];
+var TASKS=[
+ 'Stand up and walk around for 5 minutes, away from any screen.',
+ 'Drink a full glass of water.',
+ 'Look out of a window at something far away for 2 minutes.',
+ 'Stretch your neck, shoulders and back for 3 minutes.',
+ 'Write one sentence in this week\'s notes: the most useful thing from this block.',
+ 'Make yourself a cup of tea or coffee and drink it without your phone.',
+ 'Step outside for 5 minutes of fresh air.',
+ 'Do 15 squats or a short walk up and down the stairs.',
+ 'Eat a proper snack, not just something from the desk.',
+ 'Close your eyes and take 10 slow breaths.',
+ 'Tidy your desk for 2 minutes so the next block starts clean.',
+ 'Explain one idea from this block out loud, as if teaching a friend.'
+];
+function pickIdx(key,len){
+  var used=[];try{used=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+  var free=[];for(var i=0;i<len;i++)if(used.indexOf(i)<0)free.push(i);
+  if(!free.length){used=[];for(var j=0;j<len;j++)free.push(j);}
+  var k=free[Math.floor(Math.random()*free.length)];used.push(k);
+  try{localStorage.setItem(key,JSON.stringify(used));}catch(e){}
+  return k;
+}
+function ordinal(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+function milestone(){
+  burst();
+  var n=earned(),cw=focusWeek(),sk=streaks();
+  var msg=MSGS[pickIdx('arena-msg-v1',MSGS.length)]
+    .replace('{total}',fmtLen(totalMin())).replace('{topic}',W[cw-1][1]).replace('{nth}',ordinal(n)).replace('{n}',n).replace('{week}',cw)
+    .replace('{streak}',sk.cur>1?sk.cur+' days in a row now. ':'');
+  var task=TASKS[pickIdx('arena-task-v1',TASKS.length)];
+  var m=$('#mile');
+  m.innerHTML='<div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mile-h"><div class="eyebrow">Block '+n+' &middot; 1.5 h done &middot; '+fmtLen(totalMin())+' total</div>'
+    +'<h2 id="mile-h">Well done.</h2><p>'+esc(msg)+'</p>'
+    +'<div class="mtask"><input type="checkbox" id="mtask"><label for="mtask"><span>Your break task</span>'+esc(task)+'</label></div>'
+    +'<div class="actions"><button class="btn primary" type="button" id="mile-ok">Back to it</button></div></div>';
+  m.hidden=false;
+  var b=$('#mile-ok');if(b)b.focus();
+}
+document.addEventListener('click',function(e){if(e.target.id==='mile-ok'||e.target.id==='mile'){$('#mile').hidden=true;}});
+document.addEventListener('change',function(e){if(e.target.id==='mtask'&&e.target.checked){var b=$('#mile-ok');if(b)b.textContent='Task done. Back to it';}});
+
 function streaks(){
   var t=new Date(),d=dayMin(dkey(t))>=MINDAY?t:addDays(t,-1),cur=0;
   while(dayMin(dkey(d))>=MINDAY){cur++;d=addDays(d,-1);}
@@ -567,16 +664,18 @@ async function connect(){
   }catch(e){setStatus();}
 }
 
-/* focus sessions: 50 minutes on, 10 off. F lives in this browser so a reload keeps the clock. */
+/* study timer: you pick the length, add time when it ends, pause and come back later or another day.
+   Time is logged to the day it is studied, each time the timer pauses, runs out or ends. F lives in this browser. */
 var F=null,fOpen=false,wl=null,actx=null;
 try{F=JSON.parse(localStorage.getItem(FKEY)||'null');}catch(e){}
 try{localStorage.removeItem('arena-timer-v1');}catch(e){}
-if(F&&F.phase==='setup')F=null;
-fOpen=!!F;
+if(F&&!/^(focus|up|ask)$/.test(F.phase))F=null;
+fOpen=!!(F&&F.run);
+function lastDur(){var v=0;try{v=+localStorage.getItem(DURKEY);}catch(e){}return v>=1&&v<=600?v:90;}
 function saveF(){try{if(F)localStorage.setItem(FKEY,JSON.stringify(F));else localStorage.removeItem(FKEY);}catch(e){}}
 function fEl(){return F?F.acc+(F.run?Date.now()-F.run:0):0;}
 function fLeft(){return Math.max(0,F.len-fEl());}
-function mmss(ms){var s=Math.ceil(ms/1000);return pad2(Math.floor(s/60))+':'+pad2(s%60);}
+function clk(ms){var s=Math.ceil(ms/1000),h=Math.floor(s/3600);return (h?h+':'+pad2(Math.floor(s/60)%60):pad2(Math.floor(s/60)))+':'+pad2(s%60);}
 async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',function(){wl=null;});renderFocus();}}catch(e){}}
 function unwake(){if(wl){try{wl.release();}catch(e){}wl=null;}}
 function primeAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();}catch(e){}}
@@ -588,12 +687,29 @@ function chime(){
     o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.3);
   });}catch(e){}
 }
+/* log any whole minutes studied since the last commit to today */
+function commit(){
+  if(!F||!F.goal)return;
+  var tot=Math.floor(fEl()/60000),d=tot-(F.logged||0),dz=(F.z||0)-(F.zl||0);
+  F.logged=tot;F.zl=F.z||0;saveF();
+  if(d>0||dz>0)logDay(todayKey(),d,dz,0);
+}
 function openFocus(n){
-  if(F&&F.phase!=='setup'){fOpen=true;renderFocus();return;}
-  F={phase:'setup',w:n};fOpen=true;renderFocus();
+  if(F){fOpen=true;renderFocus();return;}
+  F={phase:'setup',w:n,dur:lastDur()};fOpen=true;renderFocus();
   var i=$('#fgoal');if(i)i.focus();
 }
 function closeFocus(){F=null;saveF();fOpen=false;unwake();renderFocus();render();}
+function addTime(min){
+  if(!F||!(min>0))return;
+  primeAudio();F.len+=min*60e3;
+  if(F.phase==='up'){F.phase='focus';F.run=Date.now();wake();}
+  saveF();renderFocus();
+}
+function rewardLine(){
+  var nx=toNext();
+  return '<div class="freward"><span>'+nx+' min to your next 1.5 h block. You have finished '+earned()+' so far.</span><div class="fbar"><i style="width:'+((REWARD_MIN-nx)/REWARD_MIN*100)+'%"></i></div></div>';
+}
 function renderFocus(){
   var box=$('#focus'),pill=$('#fpill');
   if(!F||!fOpen){
@@ -603,93 +719,103 @@ function renderFocus(){
     return;
   }
   pill.hidden=true;box.hidden=false;document.body.style.overflow='hidden';
-  var n=F.w,c=chapterOf(n),h='',brk=F.phase==='break'||F.phase==='over';
-  box.className='k'+c.id+(brk?' brk':'');
+  var n=F.w,c=chapterOf(n),h='';
+  box.className='k'+c.id+(F.phase==='up'?' brk':'');
   var wk='Week '+n+' &middot; '+esc(W[n-1][1]);
+  var addRow='<div class="durs"><button class="btn" type="button" data-f="add" data-v="15">+15 min</button><button class="btn" type="button" data-f="add" data-v="30">+30 min</button><button class="btn" type="button" data-f="add" data-v="60">+1 h</button>'
+    +'<input class="mins" id="fadd" type="number" min="1" max="600" inputmode="numeric" placeholder="min" aria-label="Minutes to add"><button class="btn" type="button" data-f="addc">Add</button></div>';
   if(F.phase==='setup'){
-    h='<h2>Focus session &middot; Week '+n+'</h2><p class="fq">What is this session for?</p>'
+    var dur=F.dur||lastDur(),pre=[25,50,90,120];
+    h='<h2>Study timer &middot; Week '+n+'</h2><p class="fq">What is this session for?</p>'
       +'<form id="fform"><input id="fgoal" maxlength="140" autocomplete="off" placeholder="For example: finish 0.1 batched operations" aria-label="What this session is for" value="'+esc(F.draft||'')+'">'
+      +'<p class="fmeta">How long?</p><div class="durs">'+pre.map(function(m){return '<button class="btn dur" type="button" data-f="dur" data-v="'+m+'" aria-pressed="'+(dur===m)+'">'+(m<60?m+' min':(m/60)+' h')+'</button>';}).join('')
+      +'<input class="mins" id="fmins" type="number" min="1" max="600" inputmode="numeric" value="'+dur+'" aria-label="Minutes"><span class="fmeta">min</span></div>'
       +'<p class="fwarn" id="fwarn" hidden>Write one line first, so you know what done looks like.</p>'
-      +'<div class="actions"><button class="btn primary big" type="submit">Start 50 minutes</button><button class="btn" type="button" data-f="cancel">Cancel</button></div></form>'
-      +'<p class="fmeta">50 minutes of focus, then a 10 minute break. When it ends, the time goes to today and your line goes to week '+n+'\'s notes.</p>';
+      +'<div class="actions"><button class="btn primary big" type="submit">Start '+fmtLen(dur)+'</button><button class="btn" type="button" data-f="cancel">Cancel</button></div></form>'
+      +'<p class="fmeta">When the time runs out you can add more, finish, or pause and come back later. Time goes to the day you study it.</p>';
   }else if(F.phase==='focus'){
-    h='<h2>Focus &middot; '+wk+'</h2><p class="fgoal">'+esc(F.goal)+'</p>'
-      +'<div class="fclock" id="fclock">'+mmss(fLeft())+'</div><div class="fbar"><i id="fbar" style="width:'+(fEl()/F.len*100)+'%"></i></div>'
-      +'<p class="fmeta" id="fz">'+(F.run?'':'Paused. ')+'Distracted '+F.z+' time'+(F.z===1?'':'s')+(wl?'. Screen stays awake while this runs.':'.')+'</p>'
-      +'<div class="actions"><button class="btn primary big" type="button" data-f="z">I got distracted</button>'
-      +'<button class="btn" type="button" data-f="pause">'+(F.run?'Pause':'Resume')+'</button><button class="btn" type="button" data-f="end">End session</button><button class="btn" type="button" data-f="hide">Hide</button></div>';
+    var paused=!F.run;
+    h='<h2>'+(paused?'Paused':'Studying')+' &middot; '+wk+'</h2><p class="fgoal">'+esc(F.goal)+'</p>'
+      +'<div class="fclock" id="fclock">'+clk(fLeft())+'</div><div class="fbar"><i id="fbar" style="width:'+(fEl()/F.len*100)+'%"></i></div>'
+      +'<p class="fmeta" id="fz">'+(paused?'Paused. Come back whenever you like, later today or tomorrow. The clock waits for you. ':'')+fmtLen(Math.floor(fEl()/60000))+' studied of '+fmtLen(Math.round(F.len/60000))+'. Distracted '+F.z+' time'+(F.z===1?'':'s')+(wl&&!paused?'. Screen stays awake.':'.')+'</p>'
+      +'<div class="actions">'+(paused?'<button class="btn primary big" type="button" data-f="pause">Resume</button>':'<button class="btn primary big" type="button" data-f="z">I got distracted</button><button class="btn" type="button" data-f="pause">Pause</button>')
+      +'<button class="btn" type="button" data-f="end">Finish session</button><button class="btn" type="button" data-f="hide">Hide</button></div>'
+      +'<p class="fmeta">Add time</p>'+addRow+rewardLine();
+  }else if(F.phase==='up'){
+    h='<h2>Time is up &middot; '+wk+'</h2><p class="fq">'+fmtLen(Math.floor(fEl()/60000))+' done. Keep going?</p><p class="fgoal">'+esc(F.goal)+'</p>'
+      +addRow
+      +'<div class="actions"><button class="btn primary" type="button" data-f="end">Finish session</button><button class="btn" type="button" data-f="later">Pause, continue later</button></div>'
+      +rewardLine();
   }else if(F.phase==='ask'){
-    var mins=Math.round(F.acc/60000);
-    h='<h2>'+mins+' minute'+(mins===1?'':'s')+' done &middot; Week '+n+'</h2><p class="fq">Did you do it?</p><p class="fgoal">'+esc(F.goal)+'</p>'
+    var mins=F.logged||0;
+    h='<h2>'+fmtLen(mins)+' studied &middot; Week '+n+'</h2><p class="fq">Did you do it?</p><p class="fgoal">'+esc(F.goal)+'</p>'
       +'<div class="actions"><button class="btn primary big" type="button" data-f="yes">Yes</button><button class="btn big" type="button" data-f="partly">Partly</button><button class="btn big" type="button" data-f="no">No</button></div>'
-      +'<p class="fmeta">Distracted '+F.z+' time'+(F.z===1?'':'s')+'. The time goes to today and this line goes to week '+n+'\'s notes.</p>';
-  }else if(F.phase==='break'){
-    h='<h2>Break</h2><div class="fclock" id="fclock">'+mmss(fLeft())+'</div><div class="fbar"><i id="fbar" style="width:'+(fEl()/F.len*100)+'%"></i></div>'
-      +'<p class="fgoal">Stand up, drink water, look at something far away.</p>'
-      +(F.last?'<p class="fmeta">Logged '+F.last+' min to today.</p>':'')
-      +'<div class="actions"><button class="btn primary" type="button" data-f="again">Skip break, start another</button><button class="btn" type="button" data-f="close">Done for now</button><button class="btn" type="button" data-f="hide">Hide</button></div>';
-  }else{
-    h='<h2>Break is over</h2><p class="fq">Ready for another 50 minutes?</p>'
-      +(F.last?'<p class="fmeta">Logged '+F.last+' min to today.</p>':'')
-      +'<div class="actions"><button class="btn primary big" type="button" data-f="again">Start another session</button><button class="btn" type="button" data-f="close">Done for now</button></div>';
+      +'<p class="fmeta">The time is already in your log. Your answer goes to week '+n+'\'s notes.</p>'+rewardLine();
   }
   box.innerHTML='<div class="fbox">'+h+'</div>';
 }
+function fmtLen(m){m=Math.max(0,Math.round(m));var h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+r+' min':'')):m+' min';}
 function tickPill(){
   var pill=$('#fpill');if(!F||pill.hidden)return;
-  pill.className=(F.phase==='break'||F.phase==='over')?'brk':'';
-  pill.textContent=F.phase==='focus'?(F.run?'Focus '+mmss(fLeft()):'Focus paused'):(F.phase==='break'?'Break '+mmss(fLeft()):(F.phase==='ask'?'Session done. Log it':'Break is over'));
+  pill.className=F.phase==='up'?'brk':(F.phase==='focus'&&!F.run?'paused':'');
+  pill.textContent=F.phase==='focus'?(F.run?'Studying '+clk(fLeft()):'Paused, '+clk(fLeft())+' left'):(F.phase==='up'?'Time is up':'Session done. Log it');
 }
 function fTick(){
-  if(F&&F.run&&(F.phase==='focus'||F.phase==='break')&&fLeft()<=0){
-    if(F.phase==='focus'){F.acc=F.len;F.run=null;F.phase='ask';}
-    else{F.run=null;F.phase='over';unwake();}
-    saveF();chime();fOpen=true;renderFocus();
-    try{document.title=F.phase==='ask'?'Session done':'Break is over';setTimeout(function(){document.title='ARENA Tracker';},8000);}catch(e){}
+  if(F&&F.run&&F.phase==='focus'&&fLeft()<=0){
+    F.acc=F.len;F.run=null;F.phase='up';saveF();unwake();
+    commit();chime();fOpen=true;renderFocus();
+    try{document.title='Time is up';setTimeout(function(){document.title='ARENA Tracker';},8000);}catch(e){}
   }
   if(F&&fOpen&&F.run){
-    var c=$('#fclock'),b=$('#fbar');if(c)c.textContent=mmss(fLeft());if(b)b.style.width=(fEl()/F.len*100)+'%';
+    var c=$('#fclock'),b=$('#fbar');if(c)c.textContent=clk(fLeft());if(b)b.style.width=(fEl()/F.len*100)+'%';
   }
   tickPill();topInfo();
 }
 function topInfo(){
   var el=$('#top-info');if(!el)return;
-  el.textContent=(F&&F.run)?(F.phase==='focus'?'Focus ':'Break ')+mmss(fLeft()):'Today '+fmtH(dayMin(todayKey())/60)+' h';
+  el.textContent=(F&&F.run)?'Studying '+clk(fLeft()):'Today '+fmtH(dayMin(todayKey())/60)+' h';
 }
 setInterval(fTick,1000);
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(F&&F.run&&F.phase==='focus')wake();fTick();}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(F&&F.run)wake();fTick();}});
 function fAnswer(res){
-  var mins=Math.round(F.acc/60000),n=F.w,g=gw(n),d=pkey(F.day);
+  var mins=F.logged||0,n=F.w,g=gw(n),d=new Date();
   var word=res==='yes'?'done':(res==='partly'?'partly done':'not done');
-  var line='- '+DOW[d.getDay()].slice(0,3)+' '+fmtD(d)+', '+mins+' min focus: '+F.goal+' ('+word+')'+(F.z?', distracted '+F.z+'x':'');
-  var day=F.day,z=F.z;
-  F={phase:'break',w:n,acc:0,run:Date.now(),len:BREAK_MS,z:0,last:mins};saveF();
+  var line='- '+DOW[d.getDay()].slice(0,3)+' '+fmtD(d)+', '+fmtLen(mins)+' study: '+F.goal+' ('+word+')'+(F.z?', distracted '+F.z+'x':'');
+  F=null;saveF();fOpen=false;unwake();renderFocus();
   S.w[n]=Object.assign({},g,{n:(g.n&&g.n.trim()?g.n.replace(/\s+$/,'')+'\n':'')+line,t:Date.now()});dirty[n]=1;
-  logDay(day,mins,z,1);
-  renderFocus();
+  logDay(todayKey(),0,0,1);
 }
 $('#focus').addEventListener('submit',function(e){
   e.preventDefault();
-  var v=($('#fgoal').value||'').trim();
+  var v=($('#fgoal').value||'').trim(),m=Math.round(+$('#fmins').value);
   if(!v){$('#fwarn').hidden=false;$('#fgoal').focus();return;}
+  if(!(m>=1&&m<=600)){m=lastDur();}
+  try{localStorage.setItem(DURKEY,String(m));}catch(e2){}
   primeAudio();
-  F={phase:'focus',w:F.w,goal:v,day:todayKey(),acc:0,run:Date.now(),len:FOCUS_MS,z:0};saveF();wake();renderFocus();topInfo();
+  F={phase:'focus',w:F.w,goal:v,acc:0,run:Date.now(),len:m*60e3,z:0,zl:0,logged:0};saveF();wake();renderFocus();topInfo();
 });
-$('#focus').addEventListener('input',function(e){if(e.target.id==='fgoal'&&F)F.draft=e.target.value;});
+$('#focus').addEventListener('input',function(e){
+  if(!F)return;
+  if(e.target.id==='fgoal')F.draft=e.target.value;
+  if(e.target.id==='fmins'){var m=Math.round(+e.target.value);if(m>=1&&m<=600){F.dur=m;var sb=$('#fform button[type=submit]');if(sb)sb.textContent='Start '+fmtLen(m);document.querySelectorAll('#focus .dur').forEach(function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===m));});}}
+});
 $('#focus').addEventListener('click',function(e){
   var b=e.target.closest('[data-f]');if(!b||!F)return;
   var a=b.getAttribute('data-f');
-  if(a==='cancel'||a==='close'){closeFocus();return;}
+  if(a==='cancel'){closeFocus();return;}
+  if(a==='dur'){var m=+b.getAttribute('data-v');F.dur=m;var inp=$('#fmins');if(inp)inp.value=m;document.querySelectorAll('#focus .dur').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});var sb=$('#fform button[type=submit]');if(sb)sb.textContent='Start '+fmtLen(m);return;}
   if(a==='hide'){fOpen=false;renderFocus();return;}
-  if(a==='z'){F.z++;saveF();var z=$('#fz');renderFocus();return;}
-  if(a==='pause'){if(F.run){F.acc=fEl();F.run=null;unwake();}else{F.run=Date.now();wake();}saveF();renderFocus();return;}
+  if(a==='z'){F.z++;saveF();renderFocus();return;}
+  if(a==='pause'){if(F.run){F.acc=fEl();F.run=null;unwake();saveF();commit();}else{primeAudio();F.run=Date.now();wake();saveF();}renderFocus();return;}
+  if(a==='later'){F.phase='focus';F.run=null;F.len=Math.max(F.len,F.acc+15*60e3);saveF();fOpen=false;renderFocus();render();return;}
+  if(a==='add'){addTime(+b.getAttribute('data-v'));return;}
+  if(a==='addc'){var v=Math.round(+$('#fadd').value);if(v>=1&&v<=600)addTime(v);else{var f=$('#fadd');if(f)f.focus();}return;}
   if(a==='end'){
-    F.acc=fEl();F.run=null;unwake();
-    if(F.acc<60e3){closeFocus();return;}
+    if(F.run){F.acc=fEl();F.run=null;}unwake();saveF();commit();
+    if(!F.logged){closeFocus();return;}
     F.phase='ask';saveF();renderFocus();return;
   }
   if(a==='yes'||a==='partly'||a==='no'){fAnswer(a);return;}
-  if(a==='again'){primeAudio();F={phase:'setup',w:focusWeekFor(F.w)};renderFocus();var i=$('#fgoal');if(i)i.focus();}
 });
 $('#fpill').addEventListener('click',function(){fOpen=true;renderFocus();});
 function focusWeekFor(n){return n||focusWeek();}
@@ -819,7 +945,7 @@ function viewHome(){
   var head,lede;
   if(before){head='Starts '+DOW[startDate().getDay()]+' '+fmtD(startDate());lede='In '+(-days)+' day'+(-days===1?'':'s')+'. Use the time to get the environment installed. Week 1 is NumPy, einops and tensor shapes.';}
   else if(after){head='The plan has run its 42 weeks';lede=tt.done+' of 42 weeks ticked off. Use the buffer weeks to close any gaps.';}
-  else{head='Week '+cw+' of 42';lede='Run a focus session, tick steps as you finish them, and write the five-line summary at the end of the week.';}
+  else{head='Week '+cw+' of 42';lede='Start the study timer, tick steps as you finish them, and write the five-line summary at the end of the week.';}
   var h='<header><div class="eyebrow">ARENA study plan &middot; '+fmtD(startDate(),1)+' to '+fmtD(endDate(),1)+'</div><h1>'+head+'</h1><p class="lede">'+lede+'</p></header>';
 
   h+=behind()+todayCard(fw)+heatCard();
@@ -978,6 +1104,7 @@ function syncCard(){
     +'<p class="note-s">The token stays in this browser only. Changes save to GitHub a few seconds after you stop, and the page pulls the latest version each time you come back to it.</p></section>';
 }
 
+
 /* behind-schedule warning */
 function behind(){
   var cw=curWeek();if(cw<1||cw>42)return '';
@@ -1006,10 +1133,10 @@ function todayCard(fw){
   return '<section class="card todaycard k'+chapterOf(fw).id+'"><div><div class="eyebrow">Today &middot; '+dayLabel(k)+(cw>=1&&cw<=42?' &middot; week '+cw+', day '+(daysFromStart()%7+1):'')+'</div>'
     +'<div class="big">'+fmtH(tm)+' <span>of '+DAILY+' h today</span></div>'
     +'<div class="meter"><i style="width:'+Math.min(100,tm/DAILY*100)+'%"></i></div>'
-    +'<div class="actions"><button class="btn primary" type="button" data-act="focus" data-n="'+fw+'">'+(F&&F.phase!=='setup'?'Return to focus session':'Start focus session')+'</button>'
+    +'<div class="actions"><button class="btn primary" type="button" data-act="focus" data-n="'+fw+'">'+(F&&F.phase!=='setup'?'Return to study timer':'Start study timer')+'</button>'
     +'<button class="btn" type="button" data-act="addm" data-v="30">+30 min</button><button class="btn" type="button" data-act="addm" data-v="-30" aria-label="Remove 30 minutes from today">&minus;30 min</button></div></div>'
     +'<div class="streak"><div class="hot"><span class="v">'+sk.cur+'</span><span class="k">Day streak</span></div><div><span class="v">'+sk.best+'</span><span class="k">Best streak</span></div><div><span class="v">'+z+'</span><span class="k">Distracted today</span></div></div>'
-    +'<p class="keep">'+keep+(ss?' '+ss+' focus session'+(ss===1?'':'s')+' today.':'')+'</p></section>';
+    +'<p class="keep">'+keep+(ss?' '+ss+' session'+(ss===1?'':'s')+' finished today.':'')+' Next 1.5 h block in '+fmtLen(toNext())+'.</p></section>';
 }
 
 /* calendar of study days: one column per plan week, one row per weekday */
@@ -1084,7 +1211,7 @@ function viewWeek(n){
     +'<button class="btn sm" type="button" data-act="addm" data-v="-30" aria-label="Remove 30 minutes from today">&minus;30</button><button class="btn sm" type="button" data-act="addm" data-v="30">+30 min</button><button class="btn sm" type="button" data-act="addm" data-v="60">+1 h</button></div>'
     +(n!==cw&&cw>=1&&cw<=42?'<p class="hint">Time logged today counts toward week '+cw+', the week today falls in.</p>':'')
     +((+g.h||0)>0?'<p class="hint">Includes '+fmtH(+g.h)+' h logged before daily tracking. <button class="btn sm" type="button" data-act="clrh" data-n="'+n+'">Clear it</button></p>':'')
-    +'<div class="timer"><span class="hint" style="margin:0">50 min focus, 10 min break</span><button class="btn primary" type="button" data-act="focus" data-n="'+n+'">'+(act?'Return to focus session':'Start focus session')+'</button></div></section>';
+    +'<div class="timer"><span class="hint" style="margin:0">Set your own length, add time when it ends</span><button class="btn primary" type="button" data-act="focus" data-n="'+n+'">'+(act?'Return to study timer':'Start study timer')+'</button></div></section>';
   if(rd.length)h+='<section class="card k'+c.id+'"><h2>Reading</h2><ul class="links">'+rd.map(function(r){return '<li><a href="'+r[1]+'" target="_blank" rel="noopener">'+esc(r[0])+'</a></li>';}).join('')+'</ul></section>';
   var nu=notionUrl(g.u);
   h+='<section class="card k'+c.id+'"><h2>Notion</h2><div class="actions">'+(nu?'<a class="btn primary" href="'+esc(nu)+'" target="_blank" rel="noopener">Open this week\'s page</a>':'')+'<a class="btn" href="'+NOTION+'" target="_blank" rel="noopener">ARENA workspace</a></div>'
@@ -1201,6 +1328,7 @@ $('#q').addEventListener('input',function(e){
 function closeNav(){document.body.classList.remove('nav-open');$('#menu').setAttribute('aria-expanded','false');}
 document.addEventListener('keydown',function(e){
   var t=e.target,typing=/^(INPUT|TEXTAREA)$/.test(t.tagName);
+  if(!$('#mile').hidden){if(e.key==='Escape')$('#mile').hidden=true;return;}
   if(F&&fOpen){if(e.key==='Escape'){if(F.phase==='setup')closeFocus();else{fOpen=false;renderFocus();}}return;}
   if(e.key==='Escape'){closeNav();if(t.id==='q'){t.value='';query='';renderSide();t.blur();}return;}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
