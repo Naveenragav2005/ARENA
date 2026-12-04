@@ -277,6 +277,27 @@ textarea:focus,input:focus{background:var(--surface)}
 .fbox .fmeta b{color:#fff;font-weight:500}
 .freward{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 16px;width:100%;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .freward .fbar i{background:#f2a900}
+/* reading */
+.srcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.src h3{margin:0 0 8px;font:700 17px/1.2 var(--display)}
+.src ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.src a{text-decoration:none;display:block;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.src a:hover{border-color:var(--ink);background:var(--raise)}
+.src a b{display:block;font-weight:600;font-size:14.5px}
+.src a span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.rl{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:2px}
+.rl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 6px;border-radius:8px}
+.rl li:hover{background:var(--raise)}
+.rl input[type=checkbox]{width:19px;height:19px;margin-top:2px;accent-color:var(--good)}
+.rl a{font-weight:500;overflow-wrap:anywhere;color:var(--ink)}
+.rl .meta{display:block;font:400 12px var(--mono);color:var(--muted)}
+.rl li.read a{color:var(--muted);text-decoration:line-through}
+.rladd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto;gap:8px}
+.rladd input{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:520px){.rladd{grid-template-columns:minmax(0,1fr)}}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;background:#141a2e;color:#fff;border-radius:14px;padding:14px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 32px rgba(20,26,46,.3);max-width:calc(100% - 32px);font-size:15px}
 #toast b{color:#f2a900}
 #toast a{color:#141a2e;background:#f2a900;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600;white-space:nowrap}
@@ -317,7 +338,7 @@ textarea:focus,input:focus{background:var(--surface)}
   <nav class="side" id="side" aria-label="Curriculum">
     <a class="brand" href="#home"><span class="logo" aria-hidden="true"><i style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i></span><b>ARENA Tracker</b></a>
     <input class="search" id="q" type="search" placeholder="Search weeks and notes  /" aria-label="Search weeks and notes" autocomplete="off">
-    <div class="navlinks"><a href="#home" id="nav-home">Dashboard</a><a href="#journal" id="nav-journal">Journal</a></div>
+    <div class="navlinks"><a href="#home" id="nav-home">Dashboard</a><a href="#reading" id="nav-reading">Reading</a><a href="#journal" id="nav-journal">Journal</a></div>
     <a class="nlink" id="notion-link" href="https://app.notion.com/p/ARENA-41274bc135b6801d947fffa9d7a5261c" target="_blank" rel="noopener">My Notion: ARENA <span>opens in new tab</span></a>
     <div class="chs" id="chs"></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -843,6 +864,7 @@ function route(){
   m=/^ch([0-4])$/.exec(h);
   if(m)return {v:'chapter',c:+m[1]};
   if(h==='journal')return {v:'journal'};
+  if(h==='reading')return {v:'reading'};
   return {v:'home'};
 }
 
@@ -882,6 +904,7 @@ function renderSide(){
   var r=route();
   $('#nav-home').className=r.v==='home'?'sel':'';
   $('#nav-journal').className=r.v==='journal'?'sel':'';
+  $('#nav-reading').className=r.v==='reading'?'sel':'';
 }
 $('#chs').addEventListener('toggle',function(e){
   var d=e.target;if(d.dataset&&d.dataset.ch!=null&&!query)openCh[d.dataset.ch]=d.open;
@@ -1105,6 +1128,76 @@ function syncCard(){
 }
 
 
+/* reading: places that publish serious AI safety work, and your own saved articles */
+var SOURCES=[
+ {h:'Forums',l:[
+  ['LessWrong','https://www.lesswrong.com/','Long-form posts and discussion on AI alignment and rationality'],
+  ['LessWrong: AI tag','https://www.lesswrong.com/tag/ai','Every LessWrong post tagged AI'],
+  ['AI Alignment Forum','https://www.alignmentforum.org/','Curated alignment research, mostly by working researchers']]},
+ {h:'Lab research',l:[
+  ['Anthropic Alignment Science blog','https://alignment.anthropic.com/','Alignment and safety results, including Petri and persona work'],
+  ['Transformer Circuits','https://transformer-circuits.pub/','Anthropic\'s interpretability papers, home of Toy Models of Superposition'],
+  ['Anthropic research','https://www.anthropic.com/research','All of Anthropic\'s published research'],
+  ['Google DeepMind safety research','https://deepmindsafetyresearch.medium.com/','Posts from DeepMind\'s safety and alignment teams']]},
+ {h:'Safety organisations',l:[
+  ['METR','https://metr.org/','Evaluations of dangerous capabilities and autonomy'],
+  ['Apollo Research','https://www.apolloresearch.ai/','Evals for deception and scheming; co-wrote ARENA Chapter 3'],
+  ['Redwood Research blog','https://redwoodresearch.substack.com/','AI control and related research'],
+  ['UK AI Security Institute','https://www.aisi.gov.uk/','Government evals work; makers of Inspect']]},
+ {h:'Learning',l:[
+  ['Neel Nanda on mech interp','https://www.neelnanda.io/mechanistic-interpretability','Guides and reading lists for getting into interpretability'],
+  ['Distill','https://distill.pub/','Clear, visual ML explainers, including the original Circuits thread'],
+  ['BlueDot Impact','https://bluedot.org/','AI safety courses and curated reading'],
+  ['80,000 Hours on AI risk','https://80000hours.org/problem-profiles/artificial-intelligence/','Why AI safety matters and how to work on it']]},
+ {h:'Newsletters and podcasts',l:[
+  ['AI Safety Newsletter','https://newsletter.safe.ai/','Regular round-up from the Center for AI Safety'],
+  ['Import AI','https://importai.substack.com/','Weekly AI research newsletter by Jack Clark'],
+  ['AXRP podcast','https://axrp.net/','Long interviews with alignment researchers']]}
+];
+var CHSRC={
+ 0:['Distill','BlueDot Impact','80,000 Hours on AI risk'],
+ 1:['Neel Nanda on mech interp','Transformer Circuits','Distill','AI Alignment Forum'],
+ 2:['LessWrong','AI Alignment Forum','Google DeepMind safety research'],
+ 3:['METR','Apollo Research','UK AI Security Institute','Redwood Research blog'],
+ 4:['Anthropic Alignment Science blog','AI Alignment Forum','Apollo Research','Redwood Research blog']};
+var SRCBY={};SOURCES.forEach(function(g){g.l.forEach(function(x){SRCBY[x[0]]=x;});});
+function srcLinks(names){return '<ul class="links">'+names.filter(function(nm){return SRCBY[nm];}).map(function(nm){var x=SRCBY[nm];return '<li><a href="'+x[1]+'" target="_blank" rel="noopener">'+esc(x[0])+'</a> <span class="hint" style="display:inline">'+esc(x[2])+'</span></li>';}).join('')+'</ul>';}
+var TOPICQ={1:'einops tensor shapes',2:'backpropagation micrograd',3:'broadcasting batched tensors',5:'optimizers SGD Adam',6:'backpropagation autograd',7:'VAE GAN generative models',24:'mechanistic interpretability',25:'multi-armed bandit reinforcement learning',26:'deep Q-learning DQN',27:'PPO policy gradient',28:'reward hacking goal misgeneralization',29:'RLHF',30:'AlphaZero MCTS',31:'evals threat model',32:'model-written evaluations',33:'Inspect evals',34:'LLM agent evaluations',35:'AI control',36:'dangerous capability evals',42:'AI safety research project'};
+function topicOf(n){if(TOPICQ[n])return TOPICQ[n];return W[n-1][1].replace(/^\d+(\.\d+)*\s*/,'').replace(/,?\s*part \d+$/i,'').replace(/\s*\(.*?\)/g,'').replace(/ plus .*$/i,'').replace(/^Buffer.*$/i,'mechanistic interpretability');}
+function findLinks(n){
+  var q=topicOf(n),g='https://www.google.com/search?q=';
+  return '<div class="actions"><a class="btn sm" href="'+g+encodeURIComponent('site:lesswrong.com '+q)+'" target="_blank" rel="noopener">LessWrong posts: '+esc(q)+'</a>'
+    +'<a class="btn sm" href="'+g+encodeURIComponent('site:alignmentforum.org '+q)+'" target="_blank" rel="noopener">Alignment Forum posts</a></div>';
+}
+function rlist(){return (gw(0).rl||[]).slice();}
+var rlTab='unread',rlMsg='';
+function viewReading(){
+  var all=rlist(),unread=all.filter(function(x){return !x.d;}),done=all.filter(function(x){return x.d;});
+  var show=rlTab==='read'?done.slice().sort(function(a,b){return b.d-a.d;}):unread;
+  var h='<header><div class="eyebrow">LessWrong, the Alignment Forum and more</div><h1>Reading</h1><p class="lede">Places that publish serious AI safety work, and your own list of articles to read. Links open in a new tab.</p></header>';
+  h+='<section class="card"><div class="head"><h2>My reading list</h2><span>'+unread.length+' to read &middot; '+done.length+' read</span></div>'
+    +'<div class="tabs"><button type="button" data-act="rltab" data-v="unread" aria-pressed="'+(rlTab!=='read')+'">To read</button><button type="button" data-act="rltab" data-v="read" aria-pressed="'+(rlTab==='read')+'">Read</button></div>'
+    +(show.length?'<ul class="rl">'+show.map(function(x){
+        var host='';try{host=new URL(x.u).hostname.replace(/^www\./,'');}catch(e){}
+        var dd=x.d?new Date(x.d):null;
+        return '<li class="'+(x.d?'read':'')+'"><input type="checkbox" id="rl-'+x.i+'" data-rl="'+x.i+'"'+(x.d?' checked':'')+' aria-label="Mark '+esc(x.t||host)+' as read"><span><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t||x.u)+'</a><span class="meta">'+esc(host)+(x.w?' &middot; week '+x.w:'')+(dd?' &middot; read '+fmtD(dd):'')+'</span></span><button class="x" type="button" data-act="rldel" data-k="'+x.i+'" aria-label="Remove '+esc(x.t||host)+'">&times;</button></li>';
+      }).join('')+'</ul>'
+      :'<p class="note-s" style="margin:0 0 12px">'+(rlTab==='read'?'Nothing marked as read yet.':'Nothing saved yet. Paste the link of an article you want to read.')+'</p>')
+    +'<form class="rladd" id="addrl"><input id="rlurl" type="url" inputmode="url" placeholder="Paste an article link" aria-label="Article link" autocomplete="off" spellcheck="false"><input id="rltitle" placeholder="Title (optional)" aria-label="Title" maxlength="160" autocomplete="off"><button class="btn primary" type="submit">Save</button></form>'
+    +(rlMsg?'<p class="hint" role="status">'+rlMsg+'</p>':'')+'</section>';
+  var fw=focusWeek();
+  h+='<section class="card k'+chapterOf(fw).id+'"><h2>Week '+fw+': '+esc(W[fw-1][1])+'</h2>'+findLinks(fw)+'</section>';
+  h+='<div class="srcgrid">'+SOURCES.map(function(g){return '<section class="card src"><h3>'+esc(g.h)+'</h3><ul>'+g.l.map(function(x){return '<li><a href="'+x[1]+'" target="_blank" rel="noopener"><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></a></li>';}).join('')+'</ul></section>';}).join('')+'</div>';
+  return h;
+}
+function addRead(u,t){
+  u=(u||'').trim();t=(t||'').trim();
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(u)){rlMsg='Paste a full link that starts with https://';render();return false;}
+  if(rlist().some(function(x){return x.u===u;})){rlMsg='That link is already on your list.';render();return false;}
+  var a=rlist();a.push({i:'l'+Date.now().toString(36)+Math.floor(Math.random()*99),u:u.slice(0,600),t:t.slice(0,160),w:focusWeek(),d:0});
+  rlMsg='Saved.';rlTab='unread';setW(0,{rl:a});return true;
+}
+
 /* behind-schedule warning */
 function behind(){
   var cw=curWeek();if(cw<1||cw>42)return '';
@@ -1181,6 +1274,7 @@ function viewChapter(id){
     +'<div class="meta"><span>'+dn+' of '+tot+' weeks done</span></div>'
     +'<div class="actions" style="margin-top:16px">'+(next?'<a class="btn primary" href="#w'+next+'">'+(dn?'Continue with':'Start')+' week '+next+'</a>':'')+'<a class="btn" href="'+c.url+'" target="_blank" rel="noopener">Open chapter on ARENA</a></div></header>';
   h+='<section class="card k'+id+'"><h2>What you will build</h2><ul class="hl">'+c.hi.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></section>';
+  h+='<section class="card k'+id+'"><h2>Where to read more</h2>'+srcLinks(CHSRC[id])+'<p class="hint"><a href="#reading">All sources and your reading list</a></p></section>';
   h+='<section class="card k'+id+'"><h2>Weeks</h2><ul class="wl">';
   for(n=c.from;n<=c.to;n++){
     var st=stepStat(n),g=gw(n);
@@ -1212,7 +1306,7 @@ function viewWeek(n){
     +(n!==cw&&cw>=1&&cw<=42?'<p class="hint">Time logged today counts toward week '+cw+', the week today falls in.</p>':'')
     +((+g.h||0)>0?'<p class="hint">Includes '+fmtH(+g.h)+' h logged before daily tracking. <button class="btn sm" type="button" data-act="clrh" data-n="'+n+'">Clear it</button></p>':'')
     +'<div class="timer"><span class="hint" style="margin:0">Set your own length, add time when it ends</span><button class="btn primary" type="button" data-act="focus" data-n="'+n+'">'+(act?'Return to study timer':'Start study timer')+'</button></div></section>';
-  if(rd.length)h+='<section class="card k'+c.id+'"><h2>Reading</h2><ul class="links">'+rd.map(function(r){return '<li><a href="'+r[1]+'" target="_blank" rel="noopener">'+esc(r[0])+'</a></li>';}).join('')+'</ul></section>';
+  h+='<section class="card k'+c.id+'"><h2>Reading</h2>'+(rd.length?'<ul class="links" style="margin-bottom:12px">'+rd.map(function(r){return '<li><a href="'+r[1]+'" target="_blank" rel="noopener">'+esc(r[0])+'</a></li>';}).join('')+'</ul>':'')+findLinks(n)+'<p class="hint"><a href="#reading">Save articles to your reading list</a></p></section>';
   var nu=notionUrl(g.u);
   h+='<section class="card k'+c.id+'"><h2>Notion</h2><div class="actions">'+(nu?'<a class="btn primary" href="'+esc(nu)+'" target="_blank" rel="noopener">Open this week\'s page</a>':'')+'<a class="btn" href="'+NOTION+'" target="_blank" rel="noopener">ARENA workspace</a></div>'
     +'<div class="urlrow"><label for="nurl">Notion page for this week</label><input id="nurl" type="url" inputmode="url" placeholder="Paste a Notion link" autocomplete="off" spellcheck="false" value="'+esc(g.u||'')+'">'+(g.u&&!nu?'<span class="hint">That is not a Notion link, so no button is shown.</span>':'')+'</div></section>';
@@ -1260,7 +1354,7 @@ function viewJournal(){
 function render(){
   var r=route(),a=document.activeElement,fid=a&&a.id&&$('#view').contains(a)?a.id:null,ss=null,se=null;
   if(fid&&a.selectionStart!=null&&a.type!=='number'&&a.type!=='checkbox'){try{ss=a.selectionStart;se=a.selectionEnd;}catch(e){}}
-  $('#view').innerHTML=r.v==='week'?viewWeek(r.n):(r.v==='chapter'?viewChapter(r.c):(r.v==='journal'?viewJournal():viewHome()));
+  $('#view').innerHTML=r.v==='week'?viewWeek(r.n):(r.v==='chapter'?viewChapter(r.c):(r.v==='journal'?viewJournal():(r.v==='reading'?viewReading():viewHome())));
   if(fid){var el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(ss!=null){try{el.setSelectionRange(ss,se);}catch(e){}}}}
   grow();renderSide();setStatus();topInfo();
 }
@@ -1290,6 +1384,8 @@ view.addEventListener('click',function(e){
   else if(act==='startnow'){var t=new Date();setW(0,{st:t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate())});}
   else if(act==='copycmd'){copy(b,b.getAttribute('data-v'));}
   else if(act==='export'){copy(b,exportText());}
+  else if(act==='rltab'){rlTab=b.getAttribute('data-v');rlMsg='';render();}
+  else if(act==='rldel'){var kk=b.getAttribute('data-k');rlMsg='';setW(0,{rl:rlist().filter(function(x){return x.i!==kk;})});}
   else if(act==='ghconnect'){ghConnect($('#g-repo').value.trim(),$('#g-path').value.trim(),$('#g-token').value.trim());}
   else if(act==='ghsync'){ghPull().then(function(){ghMsg('Up to date with '+gh.repo+'.');});}
   else if(act==='ghforget'){try{localStorage.removeItem(GHKEY);}catch(e){}gh=null;render();ghMsg('This device is disconnected. Your progress stays in the repository and in this browser.');}
@@ -1297,6 +1393,8 @@ view.addEventListener('click',function(e){
 });
 view.addEventListener('change',function(e){
   if(e.target.id==='nurl'){render();return;}
+  var rli=e.target.getAttribute('data-rl');
+  if(rli){rlMsg='';setW(0,{rl:rlist().map(function(x){return x.i===rli?Object.assign({},x,{d:e.target.checked?Date.now():0}):x;})});return;}
   if(e.target.id==='pstart'){if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))setW(0,{st:e.target.value});return;}
   var k=e.target.getAttribute('data-step');
   if(k==null)return;
@@ -1315,6 +1413,7 @@ view.addEventListener('input',function(e){
 });
 view.addEventListener('submit',function(e){
   e.preventDefault();
+  if(e.target.id==='addrl'){if(addRead($('#rlurl').value,$('#rltitle').value)){var f=$('#rlurl');if(f)f.focus();}return;}
   if(e.target.id!=='addstep')return;
   var r=route(),inp=$('#newstep'),t=inp.value.trim();
   if(!t||r.v!=='week')return;
