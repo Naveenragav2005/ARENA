@@ -36,8 +36,8 @@ a{color:inherit}
 .logo i{height:18px;border-radius:2px}
 .brand b{font:700 19px var(--display);letter-spacing:-.01em}
 .search{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
-.navlinks{display:flex;gap:6px}
-.navlinks a{flex:1;text-align:center;text-decoration:none;font-size:14px;font-weight:500;padding:7px 8px;border:1px solid var(--line);border-radius:8px}
+.navlinks{display:flex;flex-wrap:wrap;gap:6px}
+.navlinks a{flex:1;text-align:center;text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 4px;border:1px solid var(--line);border-radius:8px}
 .navlinks a:hover{background:var(--raise)}
 .navlinks a.sel{background:var(--ink);border-color:var(--ink);color:#fff}
 .nlink{display:flex;justify-content:space-between;align-items:center;text-decoration:none;font-size:14px;font-weight:500;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
@@ -298,6 +298,22 @@ textarea:focus,input:focus{background:var(--surface)}
 .tabs button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (max-width:520px){.rladd{grid-template-columns:minmax(0,1fr)}}
+/* leetcode */
+.lcd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lcd>div{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;background:var(--tint)}
+.lcd .k{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ct)}
+.lcd .v{font:700 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.lcd .v span{font:400 14px var(--mono);color:var(--muted)}
+.lcd .meter{background:var(--surface)}
+.lcheat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,minmax(0,1fr));gap:3px;min-width:520px}
+.lcheat i{aspect-ratio:1;border-radius:3px;background:var(--raise);display:block}
+.lcheat i.fut{background:transparent}
+.lcrec{list-style:none;margin:0;padding:0}
+.lcrec li{display:flex;justify-content:space-between;gap:12px;padding:9px 6px;border-top:1px solid var(--line);font-size:14.5px}
+.lcrec li:first-child{border-top:0}
+.lcrec a{font-weight:500;overflow-wrap:anywhere}
+.lcrec span{font:400 12px var(--mono);color:var(--muted);white-space:nowrap}
+@media (max-width:520px){.lcd{grid-template-columns:minmax(0,1fr)}}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;background:#141a2e;color:#fff;border-radius:14px;padding:14px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 32px rgba(20,26,46,.3);max-width:calc(100% - 32px);font-size:15px}
 #toast b{color:#f2a900}
 #toast a{color:#141a2e;background:#f2a900;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600;white-space:nowrap}
@@ -338,7 +354,7 @@ textarea:focus,input:focus{background:var(--surface)}
   <nav class="side" id="side" aria-label="Curriculum">
     <a class="brand" href="#home"><span class="logo" aria-hidden="true"><i style="background:var(--c0)"></i><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i></span><b>ARENA Tracker</b></a>
     <input class="search" id="q" type="search" placeholder="Search weeks and notes  /" aria-label="Search weeks and notes" autocomplete="off">
-    <div class="navlinks"><a href="#home" id="nav-home">Dashboard</a><a href="#reading" id="nav-reading">Reading</a><a href="#journal" id="nav-journal">Journal</a></div>
+    <div class="navlinks"><a href="#home" id="nav-home">Dashboard</a><a href="#reading" id="nav-reading">Reading</a><a href="#journal" id="nav-journal">Journal</a><a href="#leetcode" id="nav-leetcode">LeetCode</a></div>
     <a class="nlink" id="notion-link" href="https://app.notion.com/p/ARENA-41274bc135b6801d947fffa9d7a5261c" target="_blank" rel="noopener">My Notion: ARENA <span>opens in new tab</span></a>
     <div class="chs" id="chs"></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -865,6 +881,7 @@ function route(){
   if(m)return {v:'chapter',c:+m[1]};
   if(h==='journal')return {v:'journal'};
   if(h==='reading')return {v:'reading'};
+  if(h==='leetcode')return {v:'leetcode'};
   return {v:'home'};
 }
 
@@ -905,6 +922,7 @@ function renderSide(){
   $('#nav-home').className=r.v==='home'?'sel':'';
   $('#nav-journal').className=r.v==='journal'?'sel':'';
   $('#nav-reading').className=r.v==='reading'?'sel':'';
+  $('#nav-leetcode').className=r.v==='leetcode'?'sel':'';
 }
 $('#chs').addEventListener('toggle',function(e){
   var d=e.target;if(d.dataset&&d.dataset.ch!=null&&!query)openCh[d.dataset.ch]=d.open;
@@ -1008,6 +1026,7 @@ function viewHome(){
   });
   h+='</div></section>';
 
+  h+=lcHomeCard();
   h+='<section class="card chart"><h2>Hours per week</h2>'+chart()+'<p class="note-s">Dashed line is the 11 h core week. Faded bars are under 10 h. Select a bar to open that week.</p></section>';
   h+='<section><h2>Milestones</h2><ul class="miles">'+MILES.map(function(m){return '<li><a href="#w'+m.w+'"'+(gw(m.w).d?' class="on"':'')+'>'+esc(m.t)+'</a></li>';}).join('')+'</ul></section>';
   if(su.d>=su.n)h+=setup;
@@ -1350,11 +1369,98 @@ function viewJournal(){
   return h;
 }
 
+/* leetcode: a scheduled GitHub Action saves the public profile of LC_USER to leetcode.json in the repo. No LeetCode password is used anywhere. */
+var LC_USER='naveenragav7777', LCKEY='arena-leetcode-v1';
+var LC_PROFILE='https://leetcode.com/u/'+LC_USER+'/';
+var LC_ACTIONS='https://github.com/Naveenragav2005/ARENA/actions/workflows/leetcode.yml';
+var LC_SRC=['https://raw.githubusercontent.com/Naveenragav2005/ARENA/HEAD/leetcode.json','leetcode.json'];
+var LC=null, lcState='idle';
+try{LC=JSON.parse(localStorage.getItem(LCKEY)||'null');}catch(e){}
+function lcOk(o){return o&&o.solved&&typeof o.solved.All==='number'&&o.total;}
+async function lcLoad(){
+  lcState='loading';
+  for(var i=0;i<LC_SRC.length;i++){
+    try{
+      var r=await fetch(LC_SRC[i]+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});
+      if(!r.ok)continue;
+      var o=await r.json();
+      if(!lcOk(o))continue;
+      LC=o;lcState='ok';try{localStorage.setItem(LCKEY,JSON.stringify(o));}catch(e){}
+      var v=route().v;if(v==='home'||v==='leetcode')render();
+      return;
+    }catch(e){}
+  }
+  lcState=LC?'stale':'none';
+  var v2=route().v;if(v2==='home'||v2==='leetcode')render();
+}
+function ago(sec){
+  var s=Math.max(0,Date.now()/1000-sec);
+  if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';
+  if(s<172800)return Math.round(s/3600)+' h ago';
+  return Math.round(s/86400)+' days ago';
+}
+function lcSolvedToday(){if(!LC||!LC.calendar)return 0;var t=new Date(),k=t.getUTCFullYear()+'-'+pad2(t.getUTCMonth()+1)+'-'+pad2(t.getUTCDate());return LC.calendar[k]||0;}
+var LCDIFF=[['Easy',2],['Medium',0],['Hard',3]];
+function lcDiff(){
+  return '<div class="lcd">'+LCDIFF.map(function(d){
+    var a=LC.solved[d[0]]||0,t=LC.total[d[0]]||0;
+    return '<div class="k'+d[1]+'"><span class="k">'+d[0]+'</span><span class="v">'+a+' <span>/ '+t+'</span></span><div class="meter"><i style="width:'+(t?Math.min(100,a/t*100):0)+'%"></i></div></div>';
+  }).join('')+'</div>';
+}
+function lcEmpty(){
+  if(lcState==='loading'||lcState==='idle')return '<p class="note-s" style="margin:0">Loading your LeetCode stats&hellip;</p>';
+  return '<p style="margin:0 0 10px">No LeetCode stats yet for <b>'+esc(LC_USER)+'</b>. They come from a GitHub Action that reads your public profile every 6 hours. If the stats are still missing, open the Actions tab and select <b>Run workflow</b>.</p>'
+    +'<div class="actions"><a class="btn primary" href="'+LC_ACTIONS+'" target="_blank" rel="noopener">Open the LeetCode workflow</a><a class="btn" href="'+LC_PROFILE+'" target="_blank" rel="noopener">My LeetCode profile</a></div>';
+}
+function lcHomeCard(){
+  var h='<section class="card"><div class="head"><h2>LeetCode</h2><span>'+(LC?esc(LC.user):esc(LC_USER))+'</span></div>';
+  if(!LC)return h+lcEmpty()+'</section>';
+  var td=lcSolvedToday();
+  h+='<div class="tiles" style="margin-bottom:12px">'
+    +'<div class="tile"><div class="k">Solved</div><div class="v">'+LC.solved.All+'</div><div class="s">of '+LC.total.All+' problems</div></div>'
+    +'<div class="tile"><div class="k">Streak</div><div class="v">'+(LC.streak||0)+'</div><div class="s">'+(td?td+' submission'+(td===1?'':'s')+' today':'days in a row')+'</div></div>'
+    +(LC.contest?'<div class="tile"><div class="k">Contest rating</div><div class="v">'+LC.contest.rating+'</div><div class="s">'+LC.contest.attended+' contests</div></div>':'')
+    +'</div>'+lcDiff();
+  h+='<div class="actions" style="margin-top:12px"><a class="btn" href="#leetcode">Open LeetCode page</a><a class="btn" href="'+LC_PROFILE+'" target="_blank" rel="noopener">Profile on LeetCode</a></div>';
+  return h+'</section>';
+}
+function lcHeat(){
+  var cal=LC.calendar||{},WK=26,t=new Date(),today=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()));
+  var start=new Date(today.getTime()-((WK-1)*7+today.getUTCDay())*DAY),h='<div class="heatwrap"><div class="lcheat" role="img" aria-label="LeetCode submissions per day over the last 26 weeks">',days=0,subs=0;
+  for(var i=0;i<WK*7;i++){
+    var d=new Date(start.getTime()+i*DAY),k=d.toISOString().slice(0,10),n=cal[k]||0,fut=d>today;
+    if(!fut&&n){days++;subs+=n;}
+    var st=n?'background:color-mix(in srgb,var(--c2) '+(n<2?30:n<4?55:n<8?78:100)+'%,#fff)':'';
+    h+='<i'+(fut?' class="fut"':'')+(st?' style="'+st+'"':'')+' title="'+fmtD(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),1)+': '+n+' submission'+(n===1?'':'s')+'"></i>';
+  }
+  h+='</div></div>';
+  return {h:h,days:days,subs:subs};
+}
+function viewLeetcode(){
+  var h='<header><div class="eyebrow">Practice alongside ARENA</div><h1>LeetCode</h1><p class="lede">Stats from your public LeetCode profile, '+esc(LC_USER)+'. A GitHub Action refreshes them every 6 hours. No password is used.</p></header>';
+  if(!LC)return h+'<section class="card">'+lcEmpty()+'</section>';
+  var td=lcSolvedToday();
+  h+='<section class="tiles" aria-label="LeetCode totals">'
+    +'<div class="card tile"><div class="k">Solved</div><div class="v">'+LC.solved.All+'</div><div class="s">of '+LC.total.All+' ('+(LC.total.All?Math.round(LC.solved.All/LC.total.All*1000)/10:0)+'%)</div></div>'
+    +'<div class="card tile"><div class="k">Streak</div><div class="v">'+(LC.streak||0)+'</div><div class="s'+(td?' ahead':'')+'">'+(td?'Active today':'Days in a row')+'</div></div>'
+    +'<div class="card tile"><div class="k">Active days</div><div class="v">'+(LC.activeDays||0)+'</div><div class="s">Past year</div></div>'
+    +'<div class="card tile"><div class="k">Contest rating</div><div class="v">'+(LC.contest?LC.contest.rating:'&ndash;')+'</div><div class="s">'+(LC.contest?LC.contest.attended+' contests'+(LC.contest.topPercentage!=null?', top '+LC.contest.topPercentage+'%':''):'No contests yet')+'</div></div></section>';
+  h+='<section class="card"><h2>By difficulty</h2>'+lcDiff()+(LC.ranking?'<p class="note-s">Global ranking: <span class="mono">'+Number(LC.ranking).toLocaleString()+'</span></p>':'')+'</section>';
+  var hm=lcHeat();
+  h+='<section class="card"><div class="head"><h2>Submissions</h2><span>'+hm.subs+' in '+hm.days+' day'+(hm.days===1?'':'s')+', last 26 weeks</span></div>'+hm.h+'<p class="note-s">Each square is one day (UTC), Sunday at the top. Darker means more submissions.</p></section>';
+  h+='<section class="card"><h2>Recently solved</h2>'+((LC.recent||[]).length?'<ul class="lcrec">'+LC.recent.map(function(x){
+      return '<li><a href="https://leetcode.com/problems/'+encodeURIComponent(x.s)+'/" target="_blank" rel="noopener">'+esc(x.t)+'</a><span>'+ago(x.at)+'</span></li>';
+    }).join('')+'</ul>':'<p class="note-s" style="margin:0">No accepted submissions yet.</p>')+'</section>';
+  h+='<section class="actions"><a class="btn primary" href="'+LC_PROFILE+'" target="_blank" rel="noopener">My LeetCode profile</a><a class="btn" href="'+LC_ACTIONS+'" target="_blank" rel="noopener">Refresh now on GitHub</a>'
+    +'<span class="hint">Stats last changed '+ago(LC.fetched)+(lcState==='stale'?'. The latest copy could not be loaded here, so this is the one saved in this browser':'')+'.</span></section>';
+  return h;
+}
+
 /* render, keeping keyboard focus where it was */
 function render(){
   var r=route(),a=document.activeElement,fid=a&&a.id&&$('#view').contains(a)?a.id:null,ss=null,se=null;
   if(fid&&a.selectionStart!=null&&a.type!=='number'&&a.type!=='checkbox'){try{ss=a.selectionStart;se=a.selectionEnd;}catch(e){}}
-  $('#view').innerHTML=r.v==='week'?viewWeek(r.n):(r.v==='chapter'?viewChapter(r.c):(r.v==='journal'?viewJournal():(r.v==='reading'?viewReading():viewHome())));
+  $('#view').innerHTML=r.v==='week'?viewWeek(r.n):(r.v==='chapter'?viewChapter(r.c):(r.v==='journal'?viewJournal():(r.v==='reading'?viewReading():(r.v==='leetcode'?viewLeetcode():viewHome()))));
   if(fid){var el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(ss!=null){try{el.setSelectionRange(ss,se);}catch(e){}}}}
   grow();renderSide();setStatus();topInfo();
 }
@@ -1456,5 +1562,6 @@ fTick();
 renderFocus();
 connect();
 ghInit();
+lcLoad();
 })();
 </script>

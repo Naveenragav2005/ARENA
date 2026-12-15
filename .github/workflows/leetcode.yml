@@ -1,0 +1,37 @@
+name: LeetCode stats
+
+# Fetches the public LeetCode profile below and saves it to leetcode.json,
+# which the tracker page reads. No password or token from LeetCode is used.
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leetcode
+  cancel-in-progress: false
+
+env:
+  LEETCODE_USER: naveenragav7777
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch stats
+        run: python3 scripts/leetcode.py "$LEETCODE_USER" leetcode.json
+      - name: Commit if changed
+        run: |
+          # ignore the timestamp alone so the history only grows when something changed
+          if git diff --quiet -I '"fetched"' -- leetcode.json && git ls-files --error-unmatch leetcode.json >/dev/null 2>&1; then
+            echo "No change"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add leetcode.json
+          git commit -m "Update LeetCode stats"
+          git push
