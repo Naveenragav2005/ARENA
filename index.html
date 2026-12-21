@@ -505,7 +505,12 @@ function range(n){
 function endDate(){var d=weekStart(42);d.setDate(d.getDate()+6);return d;}
 function daysFromStart(){var t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((t0-startDate())/DAY);}
 function curWeek(){return Math.floor(daysFromStart()/7)+1;}
-function focusWeek(){return Math.min(42,Math.max(1,curWeek()));}
+/* The week you are working on: the earliest week up to the calendar week that is not marked done, so an unfinished week stays in front of you after its dates pass. */
+function focusWeek(){
+  var cw=Math.min(42,Math.max(1,curWeek()));
+  for(var n=1;n<=cw;n++){if(!gw(n).d)return n;}
+  return cw;
+}
 function chapterOf(n){for(var i=0;i<CH.length;i++){if(n>=CH[i].from&&n<=CH[i].to)return CH[i];}return CH[0];}
 
 /* state: S.w[n] = {d:1, h:hours, c:{stepKey:1}, x:[{i,t}], s:[5 strings], n:notes, t:timestamp}. Week 0 holds the setup checklist. */
@@ -986,13 +991,14 @@ function viewHome(){
   var head,lede;
   if(before){head='Starts '+DOW[startDate().getDay()]+' '+fmtD(startDate());lede='In '+(-days)+' day'+(-days===1?'':'s')+'. Use the time to get the environment installed. Week 1 is NumPy, einops and tensor shapes.';}
   else if(after){head='The plan has run its 42 weeks';lede=tt.done+' of 42 weeks ticked off. Use the buffer weeks to close any gaps.';}
+  else if(fw<cw){head='Week '+fw+' of 42';lede='The calendar is on week '+cw+', but week '+fw+' is not marked done yet, so it stays here until you finish it. Mark it done to move on.';}
   else{head='Week '+cw+' of 42';lede='Start the study timer, tick steps as you finish them, and write the five-line summary at the end of the week.';}
   var h='<header><div class="eyebrow">ARENA study plan &middot; '+fmtD(startDate(),1)+' to '+fmtD(endDate(),1)+'</div><h1>'+head+'</h1><p class="lede">'+lede+'</p></header>';
 
   h+=behind()+todayCard(fw)+heatCard();
   h+='<section class="card"><div class="head"><h2>The 42 weeks</h2><span>'+tt.done+' done</span></div>'+weekMap()+'</section>';
 
-  h+='<section class="card focus k'+c.id+'"><div class="focus-top"><span class="eyebrow">'+(before?'Up next':(after?'Last week':'This week'))+' &middot; Chapter '+c.id+'</span><span>Week '+fw+' &middot; '+range(fw)+'</span></div>'
+  h+='<section class="card focus k'+c.id+'"><div class="focus-top"><span class="eyebrow">'+(before?'Up next':(after?'Last week':(fw<cw?'Still to finish':'This week')))+' &middot; Chapter '+c.id+'</span><span>Week '+fw+' &middot; '+range(fw)+'</span></div>'
     +'<h3>'+esc(w[1])+'</h3><p><b>Done when:</b> '+esc(w[2])+'</p>'
     +'<div class="duo"><div><span>'+st.d+' of '+st.n+' steps</span><div class="meter"><i style="width:'+(st.d/st.n*100)+'%"></i></div></div>'
     +'<div><span>'+fmtH(fh)+' of '+TARGET+' h</span><div class="meter"><i style="width:'+Math.min(100,fh/TARGET*100)+'%"></i></div></div></div>'
